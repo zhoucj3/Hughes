@@ -1,0 +1,59 @@
+From d4fb3aedbb64eb86b7a1faeb1ae54c4615eeb1f4 Mon Sep 17 00:00:00 2001
+From: Congjie Zhou <zcjie0802@qq.com>
+Date: Fri, 1 Aug 2025 08:29:35 +0800
+Subject: [PATCH 6/8] =?UTF-8?q?hughes=20=E4=BB=A3=E7=A0=81=E4=BF=AE?=
+ =?UTF-8?q?=E6=94=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ media/base/video_adapter.h                                    | 4 ++--
+ .../congestion_controller/goog_cc/goog_cc_network_control.h   | 2 +-
+ modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc         | 2 +-
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/media/base/video_adapter.h b/media/base/video_adapter.h
+index 12f40fee54..998a726e7e 100644
+--- a/media/base/video_adapter.h
++++ b/media/base/video_adapter.h
+@@ -49,8 +49,8 @@ class RTC_EXPORT VideoAdapter {
+   bool IsConnected = false;
+   int clientSocket = -1;
+   bool drl_flag = true;
+-  bool hughes_flag = false;
+-  bool mamba_flag = true;
++  bool hughes_flag = true;
++  bool mamba_flag = false;
+   // 用于判别DRL决策间隔
+   int last_ts_ms = -1;
+   int prev_fps = 0;
+diff --git a/modules/congestion_controller/goog_cc/goog_cc_network_control.h b/modules/congestion_controller/goog_cc/goog_cc_network_control.h
+index ed59cba9b8..186b49b966 100644
+--- a/modules/congestion_controller/goog_cc/goog_cc_network_control.h
++++ b/modules/congestion_controller/goog_cc/goog_cc_network_control.h
+@@ -146,7 +146,7 @@ class GoogCcNetworkController : public NetworkControllerInterface {
+   int smooth_bw = 0;
+   int smooth_rtt = 0;
+   int smooth_loss = 0;
+-  bool hughes_flag = false;
++  bool hughes_flag = true;
+   std::unordered_map<int, std::unordered_map<int, int>> bitrate_dic = {
+         {720, {{15, 1250}, {20, 1666}, {25, 2100}, {30, 2500} } },
+         {540, {{15, 750}, {20, 1000}, {25, 1250}, {30, 1500} } },
+diff --git a/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc b/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
+index 37c3352536..8ce306e8d2 100644
+--- a/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
++++ b/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
+@@ -369,7 +369,7 @@ void LibvpxVp8Encoder::SetRates(const RateControlParameters& parameters) {
+     }
+   }
+ 
+-  static bool mamba_flag = true;
++  static bool mamba_flag = false;
+   int qp = 50;
+   if (mamba_flag) {
+     std::string dec_str = *SharedList::dec_str();
+-- 
+2.43.0
+

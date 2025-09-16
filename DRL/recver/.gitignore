@@ -1,0 +1,10 @@
+.vscode/
+sender_side_code/
+yec/
+src/
+!yuqian/yec/
+yuqian/yec/log/
+yuqian/yec/video/
+frame/
+source_video/
+VideoRGB/

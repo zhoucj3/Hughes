@@ -1,0 +1,186 @@
+From 42af7f6155ed5400abc5f5ccbb684ed1cdf27c00 Mon Sep 17 00:00:00 2001
+From: Congjie Zhou <zcjie0802@qq.com>
+Date: Fri, 27 Jun 2025 21:54:48 +0800
+Subject: [PATCH 4/8] =?UTF-8?q?mamba=20=E9=A2=84=E8=AE=AD=E7=BB=83?=
+ =?UTF-8?q?=E4=BB=A3=E7=A0=81=E8=B0=83=E6=95=B4?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ call/rtp_transport_controller_send.cc         |  2 +-
+ media/base/video_adapter.cc                   | 46 +++++++++++++------
+ media/base/video_adapter.h                    |  1 +
+ .../codecs/vp8/libvpx_vp8_encoder.cc          | 16 +++++++
+ 4 files changed, 51 insertions(+), 14 deletions(-)
+
+diff --git a/call/rtp_transport_controller_send.cc b/call/rtp_transport_controller_send.cc
+index 547b25d8a0..1c0e7a9647 100644
+--- a/call/rtp_transport_controller_send.cc
++++ b/call/rtp_transport_controller_send.cc
+@@ -714,7 +714,7 @@ void RtpTransportControllerSend::UpdateStreamsConfig() {
+ 
+ void RtpTransportControllerSend::PostUpdates(NetworkControlUpdate update) {
+   static bool first_open = true;
+-  static bool pensieve_flag = true;
++  static bool pensieve_flag = false;
+   if (update.congestion_window) {
+     pacer()->SetCongestionWindow(*update.congestion_window);
+   }
+diff --git a/media/base/video_adapter.cc b/media/base/video_adapter.cc
+index 9159987ba8..59512fca42 100644
+--- a/media/base/video_adapter.cc
++++ b/media/base/video_adapter.cc
+@@ -193,7 +193,7 @@ bool VideoAdapter::DropFrame(int64_t in_timestamp_ns) {
+     max_fps = std::min(max_fps, *max_fps_);
+   // 加入限制
+   max_fps = std::min(max_fps, abr_max_fps);
+-  RTC_LOG(LS_INFO) << "Print the frame rate:" << max_fps;
++  // RTC_LOG(LS_INFO) << "Print the frame rate:" << max_fps;
+   framerate_controller_.SetMaxFramerate(max_fps);
+   return framerate_controller_.ShouldDropFrame(in_timestamp_ns);
+ }
+@@ -224,16 +224,22 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+       }
+       if (fcntl(clientSocket, F_SETFL, O_NONBLOCK) == -1) {
+           std::cerr << "Failed to set socket to non-blocking mode" << std::endl;
++          IsConnected = false;
+           close(clientSocket);
+       }
+     }
+     int current_ts_ms = in_timestamp_ns / 1000000;
+-    // 2s 进行一次决策
+-    if (last_ts_ms == -1 || current_ts_ms - last_ts_ms > 2000) {
++    int time_interval = 2000;
++    if(mamba_flag)
++      time_interval = 500;
++
++    // 2s/0.5s 进行一次决策
++    if (last_ts_ms == -1 || current_ts_ms - last_ts_ms > time_interval) {
+         std::string msg = produce_msg();
+         if (msg != "") {
+           if (send(clientSocket, msg.c_str(), msg.length(), 0) == -1) {
+             std::cerr << "Failed to send message to the server." << std::endl;
++            IsConnected = false;
+             close(clientSocket);
+           }
+           last_ts_ms = current_ts_ms;
+@@ -244,17 +250,16 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+     ssize_t recv_result = recv(clientSocket, buf, sizeof(buf), 0);
+     if (recv_result == -1) {
+         if (errno == EWOULDBLOCK || errno == EAGAIN) {
+-            std::cout << "No data available" << std::endl;
++            // std::cout << "No data available" << std::endl;
+         } else {
+             std::cerr << "Failed to receive data: " << strerror(errno) << std::endl;
+         }
+     } else if (recv_result == 0) {
+       // 连接已经关闭
+-    }
+-    else {
++    } else {
+       *SharedList::dec_str() = std::string(buf);
+     }
+-    std::cout << "drl_abr_decision=" << *SharedList::dec_str << std::endl;
++    std::cout << "drl_abr_decision=" << *SharedList::dec_str() << std::endl;
+     std::cout << "end drl logic" << std::endl;
+   }
+ 
+@@ -345,16 +350,31 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+       *out_width = abr_max_width;
+       *out_height = abr_max_height;
+       max_framerate_request_ = abr_max_fps;
+-    }
+-    else if(hughes_flag == true) {
++    } else if(hughes_flag == true) {
+       // drl decision档位解读（表二）：https://m037wlgj7r.feishu.cn/docx/JMsadmr2roGSpUx6lI2ckEg0nzd
+       auto comma_pos = SharedList::dec_str()->find(',');
+       *out_height = std::stoi(SharedList::dec_str()->substr(0, comma_pos));
+       *out_width = *out_height / 9 * 16;
+       max_framerate_request_ = std::stoi(SharedList::dec_str()->substr(comma_pos + 1));
+       // max_framerate_request_ = abr_max_fps;
+-      RTC_LOG(LS_INFO) << "DRL height=" << *out_height;
+-      RTC_LOG(LS_INFO) << "DRL fps=" << max_framerate_request_;
++      RTC_LOG(LS_INFO) << "Hughes DRL height=" << *out_height;
++      RTC_LOG(LS_INFO) << "Hughes DRL fps=" << max_framerate_request_;
++    } else if(mamba_flag == true) {
++      // mamba决策档位解读：格式 qp=xx,res=xxx,fr=xx
++      std::string dec_str = *SharedList::dec_str();
++      auto res_pos = dec_str.find("res=");
++      auto fr_pos = dec_str.find("fr=");
++      if (res_pos != std::string::npos && fr_pos != std::string::npos) {
++        int res = std::stoi(dec_str.substr(res_pos + 4, fr_pos - res_pos - 4));
++        int fr = std::stoi(dec_str.substr(fr_pos + 3));
++        *out_height = res;
++        *out_width = res / 9 * 16; // 保持16:9比例
++        max_framerate_request_ = fr;
++        RTC_LOG(LS_INFO) << "Mamba decision: height=" << *out_height;
++        RTC_LOG(LS_INFO) << "Mamba decision: fps=" << max_framerate_request_;
++      } else {
++        RTC_LOG(LS_WARNING) << "Invalid mamba decision string: " << dec_str;
++      }
+     }
+   }
+   
+@@ -370,9 +390,9 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+   }
+   // 把分辨率和帧率写入文件
+   std::ofstream outfile;
+-  if (file_flag == 0) {
++  if (file_flag == false) {
+     outfile.open("/home/zcj/package/WebRTC/yec/yec/data/frame_size.txt", std::ios::trunc);
+-    file_flag = 1;
++    file_flag = true;
+   }
+   else
+     outfile.open("/home/zcj/package/WebRTC/yec/yec/data/frame_size.txt", std::ios::app);
+diff --git a/media/base/video_adapter.h b/media/base/video_adapter.h
+index 2f70b290b1..12f40fee54 100644
+--- a/media/base/video_adapter.h
++++ b/media/base/video_adapter.h
+@@ -50,6 +50,7 @@ class RTC_EXPORT VideoAdapter {
+   int clientSocket = -1;
+   bool drl_flag = true;
+   bool hughes_flag = false;
++  bool mamba_flag = true;
+   // 用于判别DRL决策间隔
+   int last_ts_ms = -1;
+   int prev_fps = 0;
+diff --git a/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc b/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
+index a613be4154..8cad335c9e 100644
+--- a/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
++++ b/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
+@@ -40,6 +40,7 @@
+ #include "system_wrappers/include/field_trial.h"
+ #include "third_party/libyuv/include/libyuv/scale.h"
+ #include "vpx/vp8cx.h"
++#include "rtc_base/sharedlist.h"
+ 
+ namespace webrtc {
+ namespace {
+@@ -368,7 +369,22 @@ void LibvpxVp8Encoder::SetRates(const RateControlParameters& parameters) {
+     }
+   }
+ 
++  static bool mamba_flag = true;
++  int qp = 30;
++  if (mamba_flag) {
++    std::string dec_str = *SharedList::dec_str();
++    auto res_pos = dec_str.find("res=");
++    auto qp_pos = dec_str.find("qp=");
++    if (qp_pos != std::string::npos) {
++      qp = std::stoi(dec_str.substr(qp_pos + 3, res_pos - qp_pos - 4));
++    }
++  }
++
+   for (size_t i = 0; i < encoders_.size(); ++i) {
++    if (mamba_flag) {
++      vpx_configs_[i].rc_min_quantizer = qp;
++      vpx_configs_[i].rc_max_quantizer = qp;
++    }
+     const size_t stream_idx = encoders_.size() - 1 - i;
+ 
+     unsigned int target_bitrate_kbps =
+-- 
+2.43.0
+

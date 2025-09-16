@@ -1,0 +1,67 @@
+From 95e22912d8d433f1954b9cef006b4031528c2a29 Mon Sep 17 00:00:00 2001
+From: Congjie Zhou <zcjie0802@qq.com>
+Date: Mon, 15 Sep 2025 11:44:40 +0800
+Subject: [PATCH 8/8] =?UTF-8?q?=E5=A4=9A=E8=A7=86=E9=A2=91=E6=B5=8B?=
+ =?UTF-8?q?=E8=AF=95=E8=84=9A=E6=9C=AC=E5=B0=8F=E4=BF=AE?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ call/rtp_transport_controller_send.cc                        | 5 +++--
+ .../congestion_controller/goog_cc/goog_cc_network_control.h  | 2 +-
+ modules/video_capture/video_capture_impl.cc                  | 5 ++++-
+ 3 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/call/rtp_transport_controller_send.cc b/call/rtp_transport_controller_send.cc
+index f2f65c698b..d4e838c9be 100644
+--- a/call/rtp_transport_controller_send.cc
++++ b/call/rtp_transport_controller_send.cc
+@@ -745,12 +745,13 @@ void RtpTransportControllerSend::PostUpdates(NetworkControlUpdate update) {
+   }
+   if (update.target_rate) {
+     if(balanced_flag) {
+-      (*update.target_rate).target_rate = DataRate::KilobitsPerSec(1.3 * (*update.target_rate).target_rate.kbps());
++      (*update.target_rate).target_rate = DataRate::KilobitsPerSec(1.2 * (*update.target_rate).target_rate.kbps());
+     }
+     if(pensieve_flag) {
+       auto commd_pos = SharedList::dec_str()->find('=');
+-      int biterate = std::stoi(SharedList::dec_str()->substr(commd_pos+1));
++      double biterate = std::stod(SharedList::dec_str()->substr(commd_pos+1));
+       (*update.target_rate).target_rate = DataRate::KilobitsPerSec(biterate);
++      // (*update.target_rate).target_rate = DataRate::KilobitsPerSec(biterate * (*update.target_rate).target_rate.kbps());
+     }
+     control_handler_->SetTargetRate(*update.target_rate);
+     // 实现drl cc可以在这里修改target_Rate
+diff --git a/modules/congestion_controller/goog_cc/goog_cc_network_control.h b/modules/congestion_controller/goog_cc/goog_cc_network_control.h
+index 7abd7392ed..186b49b966 100644
+--- a/modules/congestion_controller/goog_cc/goog_cc_network_control.h
++++ b/modules/congestion_controller/goog_cc/goog_cc_network_control.h
+@@ -146,7 +146,7 @@ class GoogCcNetworkController : public NetworkControllerInterface {
+   int smooth_bw = 0;
+   int smooth_rtt = 0;
+   int smooth_loss = 0;
+-  bool hughes_flag =true;
++  bool hughes_flag = true;
+   std::unordered_map<int, std::unordered_map<int, int>> bitrate_dic = {
+         {720, {{15, 1250}, {20, 1666}, {25, 2100}, {30, 2500} } },
+         {540, {{15, 750}, {20, 1000}, {25, 1250}, {30, 1500} } },
+diff --git a/modules/video_capture/video_capture_impl.cc b/modules/video_capture/video_capture_impl.cc
+index 488b3e06d0..4ac05c1252 100644
+--- a/modules/video_capture/video_capture_impl.cc
++++ b/modules/video_capture/video_capture_impl.cc
+@@ -131,7 +131,10 @@ int32_t VideoCaptureImpl::IncomingFrame(uint8_t* videoFrame,
+   shared_frame_index = frame_index;
+   uint64_t offset = width * height * 3 *(uint64_t)(frame_index % 300);
+   videoFrameLength = width * height * 3;
+-  video.open("/home/zcj/package/WebRTC/yec/Desktop/output.rgb");
++  // video.open("/home/zcj/package/WebRTC/yec/Desktop/output.rgb");
++  // video.open("/home/zcj/package/WebRTC/yec/Desktop/VideoRGB/BigBuckBunny.rgb");
++  video.open("/home/zcj/package/WebRTC/yec/Desktop/VideoRGB/CSGO.rgb");
++  // video.open("/home/zcj/package/WebRTC/yec/Desktop/VideoRGB/RoastDuck.rgb");
+   video.seekg(offset, std::ios::beg);
+   videoFrame = new uint8_t[videoFrameLength];
+   video.read((char *)videoFrame, videoFrameLength);
+-- 
+2.43.0
+

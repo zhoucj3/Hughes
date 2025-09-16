@@ -1,0 +1,29 @@
+From 54545021d44e10497ff660a90385f4d83765ecd0 Mon Sep 17 00:00:00 2001
+From: Congjie Zhou <zcjie0802@qq.com>
+Date: Mon, 30 Jun 2025 14:50:38 +0800
+Subject: [PATCH 5/8] =?UTF-8?q?mamba=20=E6=B5=8B=E8=AF=95=E8=AE=AD?=
+ =?UTF-8?q?=E7=BB=83=E5=AE=8C=E6=88=90?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc b/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
+index 8cad335c9e..37c3352536 100644
+--- a/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
++++ b/modules/video_coding/codecs/vp8/libvpx_vp8_encoder.cc
+@@ -370,7 +370,7 @@ void LibvpxVp8Encoder::SetRates(const RateControlParameters& parameters) {
+   }
+ 
+   static bool mamba_flag = true;
+-  int qp = 30;
++  int qp = 50;
+   if (mamba_flag) {
+     std::string dec_str = *SharedList::dec_str();
+     auto res_pos = dec_str.find("res=");
+-- 
+2.43.0
+

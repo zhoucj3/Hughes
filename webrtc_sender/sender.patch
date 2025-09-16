@@ -1,0 +1,4294 @@
+From e4c0b40f7713b80b41bfcce9049e54fdb0a90151 Mon Sep 17 00:00:00 2001
+From: Yecccccc <1060294744@qq.com>
+Date: Tue, 22 Apr 2025 23:17:04 +0800
+Subject: [PATCH] first commit:all codes
+
+---
+ README_init_commit.md                         |   8 +
+ api/rtp_parameters.cc                         |   3 +
+ api/transport/network_control.h               |   2 +
+ api/transport/network_types.h                 |   6 +
+ api/video_codecs/video_encoder.h              |   2 +
+ call/BUILD.gn                                 |   1 +
+ call/adaptation/video_stream_adapter.cc       |   6 +-
+ call/rtp_transport_controller_send.cc         |  50 ++-
+ call/rtp_transport_controller_send.h          |  12 +-
+ .../rtp_transport_controller_send_interface.h |   2 +
+ call/rtp_video_sender.cc                      |   2 +
+ .../test/mock_rtp_transport_controller_send.h |   2 +
+ common_video/video_render_frames.cc           |   8 +
+ examples/peerconnection/client/conductor.cc   |   8 +-
+ .../peerconnection/client/linux/main_wnd.cc   |  99 ++---
+ media/base/media_config.h                     |   1 +
+ media/base/media_constants.cc                 |   4 +-
+ media/base/video_adapter.cc                   | 189 +++++++++-
+ media/base/video_adapter.h                    |  32 +-
+ media/engine/internal_encoder_factory.cc      |   1 +
+ .../goog_cc/bitrate_estimator.cc              |  16 +-
+ .../goog_cc/delay_based_bwe.cc                |  15 +-
+ .../goog_cc/goog_cc_network_control.cc        | 354 +++++++++++++++++-
+ .../goog_cc/goog_cc_network_control.h         |  81 ++++
+ .../goog_cc/inter_arrival_delta.cc            |  14 +-
+ .../goog_cc/send_side_bandwidth_estimation.cc |  17 +-
+ .../goog_cc/send_side_bandwidth_estimation.h  |  10 +-
+ .../goog_cc/trendline_estimator.cc            |  42 ++-
+ modules/congestion_controller/pcc/BUILD.gn    |   4 +
+ .../congestion_controller/pcc/pcc_factory.cc  |   3 +-
+ .../congestion_controller/pcc/pcc_factory.h   |   3 +
+ .../pcc/pcc_network_controller.cc             | 142 ++++++-
+ .../pcc/pcc_network_controller.h              |  28 +-
+ .../congestion_controller/pcc/rtt_tracker.cc  |   2 +-
+ modules/pacing/bitrate_prober.cc              |  15 +-
+ modules/pacing/bitrate_prober.h               |   3 +
+ modules/pacing/interval_budget.cc             |   5 +
+ modules/pacing/pacing_controller.cc           |  10 +-
+ modules/pacing/round_robin_packet_queue.h     |   5 +
+ .../aimd_rate_control.cc                      |  33 +-
+ .../aimd_rate_control.h                       |   5 +-
+ .../remote_estimator_proxy.cc                 |  11 +-
+ modules/rtp_rtcp/include/rtp_rtcp.h           |   1 +
+ modules/rtp_rtcp/include/rtp_rtcp_defines.h   |  13 +-
+ modules/rtp_rtcp/source/rtcp_packet/pli.cc    |  93 ++++-
+ modules/rtp_rtcp/source/rtcp_packet/pli.h     |  25 ++
+ modules/rtp_rtcp/source/rtcp_packet/remb.cc   |  18 +
+ modules/rtp_rtcp/source/rtcp_packet/remb.h    |   1 +
+ .../source/rtcp_packet/transport_feedback.cc  |   3 +
+ modules/rtp_rtcp/source/rtcp_receiver.cc      |  39 +-
+ modules/rtp_rtcp/source/rtcp_receiver.h       |   3 +-
+ modules/rtp_rtcp/source/rtcp_sender.cc        |  14 +-
+ modules/rtp_rtcp/source/rtcp_sender.h         |   8 +-
+ modules/rtp_rtcp/source/rtp_rtcp_impl2.cc     |   5 +
+ modules/rtp_rtcp/source/rtp_rtcp_impl2.h      |   5 +-
+ modules/rtp_rtcp/source/rtp_rtcp_interface.h  |   6 +
+ modules/video_capture/video_capture_config.h  |   4 +-
+ modules/video_capture/video_capture_impl.cc   |  37 +-
+ modules/video_capture/video_capture_impl.h    |   1 +
+ modules/video_coding/frame_buffer2.cc         |  11 +
+ modules/video_coding/frame_buffer2.h          |   1 +
+ .../video_coding/frame_buffer2_unittest.cc    |   2 +-
+ modules/video_coding/packet_buffer.cc         |  15 +-
+ modules/video_coding/timing.cc                |  46 ++-
+ modules/video_coding/timing.h                 |   8 +-
+ .../video_coding/utility/quality_scaler.cc    |  32 +-
+ modules/video_coding/utility/quality_scaler.h |   3 +-
+ rtc_base/experiments/encoder_info_settings.cc |   1 +
+ rtc_base/logging.h                            |   2 +-
+ rtc_base/physical_socket_server.cc            |   4 +-
+ rtc_base/sharedlist.h                         |  53 +++
+ test/rtcp_packet_parser.cc                    |   2 +-
+ test/rtcp_packet_parser.h                     |   1 +
+ test/scenario/call_client.cc                  |   4 +
+ test/scenario/call_client.h                   |   1 +
+ video/adaptation/overuse_frame_detector.cc    |   4 +-
+ video/adaptation/quality_scaler_resource.cc   |  18 +-
+ .../video_stream_encoder_resource_manager.cc  |   1 +
+ video/rtp_video_stream_receiver2.cc           |   6 +
+ video/rtp_video_stream_receiver2.h            |   6 +-
+ video/video_receive_stream2.cc                |  13 +
+ video/video_receive_stream2.h                 |   1 +
+ video/video_send_stream_impl.cc               |   9 +
+ video/video_source_sink_controller.cc         |   1 +
+ video/video_stream_encoder.cc                 |  28 +-
+ 85 files changed, 1649 insertions(+), 156 deletions(-)
+ create mode 100644 README_init_commit.md
+ create mode 100644 rtc_base/sharedlist.h
+
+diff --git a/README_init_commit.md b/README_init_commit.md
+new file mode 100644
+index 0000000000..b44eac411e
+--- /dev/null
++++ b/README_init_commit.md
+@@ -0,0 +1,8 @@
++1. add for mustang注释：一般是描述Mustang算法
++2. rtp_transport_controller_send:#define CCA_GCC:用于启用不同的CCAs算法，也是Mustang算法的Baselines
++3. main_wnd.cc修改是因为ac0d1834分支可能存在部分Bug, 为了快速跑起来，采取了网络的一些改法
++4. hughes的主要修改集中于video_adapter，主要开关为drl_flag(监听2345端口)和hughes_flag
++5. goog_cc_network_control：也有drl_flag(监听1234端口)，是为了实现其他DRL CC BASELINSES做得socket准备，设置为false即可。hughes_flag需要设置为true
++6. sharedlist.h的目的是在多个模块共享一些变量
++7. video_capture_impl:IncomingFrame这里是使用了摄像头，然后直接替换摄像头的帧为本地的rgb文件
++8. 代码里涉及到很多写入本地文件，主要用于记录相关变量，一些用于最后结果画图，一些用于Hughes DRL，写法粗糙，可以继续优化
+\ No newline at end of file
+diff --git a/api/rtp_parameters.cc b/api/rtp_parameters.cc
+index c48b8da02c..f2174de86d 100644
+--- a/api/rtp_parameters.cc
++++ b/api/rtp_parameters.cc
+@@ -21,6 +21,9 @@ namespace webrtc {
+ 
+ const char* DegradationPreferenceToString(
+     DegradationPreference degradation_preference) {
++  // 修改WebRTC 自适应编码策略
++  // 强行开启balanced
++  // degradation_preference = DegradationPreference::BALANCED;
+   switch (degradation_preference) {
+     case DegradationPreference::DISABLED:
+       return "disabled";
+diff --git a/api/transport/network_control.h b/api/transport/network_control.h
+index c2b005e713..e7da84de9e 100644
+--- a/api/transport/network_control.h
++++ b/api/transport/network_control.h
+@@ -97,6 +97,8 @@ class NetworkControllerInterface {
+   // Called with network state estimate updates.
+   ABSL_MUST_USE_RESULT virtual NetworkControlUpdate OnNetworkStateEstimate(
+       NetworkStateEstimate) = 0;
++  // add for mustang
++  virtual void OnDiffFeedbackFlag(DiffUpadte) = 0;
+ };
+ 
+ // NetworkControllerFactoryInterface is an interface for creating a network
+diff --git a/api/transport/network_types.h b/api/transport/network_types.h
+index 4e96b0f12e..1a714f660e 100644
+--- a/api/transport/network_types.h
++++ b/api/transport/network_types.h
+@@ -132,6 +132,12 @@ struct RemoteBitrateReport {
+   DataRate bandwidth = DataRate::Infinity();
+ };
+ 
++// add for mustang
++struct DiffUpadte{
++  Timestamp diff_time=Timestamp::PlusInfinity();
++  int32_t diff=0;
++};
++
+ struct RoundTripTimeUpdate {
+   Timestamp receive_time = Timestamp::PlusInfinity();
+   TimeDelta round_trip_time = TimeDelta::PlusInfinity();
+diff --git a/api/video_codecs/video_encoder.h b/api/video_codecs/video_encoder.h
+index 94d7287f78..00763af117 100644
+--- a/api/video_codecs/video_encoder.h
++++ b/api/video_codecs/video_encoder.h
+@@ -37,6 +37,8 @@ constexpr int kDefaultMinPixelsPerFrame = 320 * 180;
+ 
+ class RTC_EXPORT EncodedImageCallback {
+  public:
++  // 添加一个flag用于区分是截断模式还是追加模式
++  int flag = 0;
+   virtual ~EncodedImageCallback() {}
+ 
+   struct Result {
+diff --git a/call/BUILD.gn b/call/BUILD.gn
+index 53d3193ab7..edb74658c9 100644
+--- a/call/BUILD.gn
++++ b/call/BUILD.gn
+@@ -180,6 +180,7 @@ rtc_library("rtp_sender") {
+     "../api/rtc_event_log",
+     "../api/transport:field_trial_based_config",
+     "../api/transport:goog_cc",
++    "../modules/congestion_controller/pcc:pcc",
+     "../api/transport:network_control",
+     "../api/transport:webrtc_key_value_config",
+     "../api/units:data_rate",
+diff --git a/call/adaptation/video_stream_adapter.cc b/call/adaptation/video_stream_adapter.cc
+index 3d4c4dde3b..3bf08377c0 100644
+--- a/call/adaptation/video_stream_adapter.cc
++++ b/call/adaptation/video_stream_adapter.cc
+@@ -658,11 +658,14 @@ void VideoStreamAdapter::ApplyAdaptation(
+     return;
+   // Remember the input pixels and fps of this adaptation. Used to avoid
+   // adapting again before this adaptation has had an effect.
++  // 检查是否需要上升分辨率
+   if (DidIncreaseResolution(current_restrictions_.restrictions,
+                             adaptation.restrictions())) {
+     awaiting_frame_size_change_.emplace(
+         true, adaptation.input_state().frame_size_pixels().value());
+-  } else if (DidDecreaseResolution(current_restrictions_.restrictions,
++  }
++  // 检查是否需要下降分辨率
++  else if (DidDecreaseResolution(current_restrictions_.restrictions,
+                                    adaptation.restrictions())) {
+     awaiting_frame_size_change_.emplace(
+         false, adaptation.input_state().frame_size_pixels().value());
+@@ -687,6 +690,7 @@ void VideoStreamAdapter::BroadcastVideoRestrictionsUpdate(
+     const VideoStreamInputState& input_state,
+     const rtc::scoped_refptr<Resource>& resource) {
+   RTC_DCHECK_RUN_ON(&sequence_checker_);
++  // 根据配置的降级策略，再次将需要保持的分辨率或帧率调整为不处理
+   VideoSourceRestrictions filtered = FilterRestrictionsByDegradationPreference(
+       source_restrictions(), degradation_preference_);
+   if (last_filtered_restrictions_ == filtered) {
+diff --git a/call/rtp_transport_controller_send.cc b/call/rtp_transport_controller_send.cc
+index c9388e47aa..7196367b6b 100644
+--- a/call/rtp_transport_controller_send.cc
++++ b/call/rtp_transport_controller_send.cc
+@@ -12,10 +12,17 @@
+ #include <memory>
+ #include <utility>
+ #include <vector>
++#include <stdio.h>
++#include <time.h>
+ 
+ #include "absl/strings/match.h"
+ #include "absl/types/optional.h"
+-#include "api/transport/goog_cc_factory.h"
++#ifdef CCA_GCC
++#include "api/transport/goog_cc_factory.h"
++#endif
++#ifdef CCA_PCC
++#include "modules/congestion_controller/pcc/pcc_factory.h"
++#endif
+ #include "api/transport/network_types.h"
+ #include "api/units/data_rate.h"
+ #include "api/units/time_delta.h"
+@@ -118,8 +125,14 @@ RtpTransportControllerSend::RtpTransportControllerSend(
+               : nullptr),
+       observer_(nullptr),
+       controller_factory_override_(controller_factory),
++      #ifdef CCA_GCC
+       controller_factory_fallback_(
+-          std::make_unique<GoogCcNetworkControllerFactory>(predictor_factory)),
++        std::make_unique<GoogCcNetworkControllerFactory>(predictor_factory)),
++      #endif
++      #ifdef CCA_PCC
++      controller_factory_fallback_(
++        std::make_unique<PccNetworkControllerFactory>(predictor_factory)),
++      #endif
+       process_interval_(controller_factory_fallback_->GetProcessInterval()),
+       last_report_block_time_(Timestamp::Millis(clock_->TimeInMilliseconds())),
+       reset_feedback_on_route_change_(
+@@ -400,6 +413,12 @@ void RtpTransportControllerSend::OnNetworkAvailability(bool network_available) {
+ RtcpBandwidthObserver* RtpTransportControllerSend::GetBandwidthObserver() {
+   return this;
+ }
++
++// add it for mustang
++RtcpDiffObserver* RtpTransportControllerSend::GetDiffObserver() {
++  return this;
++}
++
+ int64_t RtpTransportControllerSend::GetPacerQueuingDelayMs() const {
+   return pacer()->OldestPacketWaitTime().ms();
+ }
+@@ -537,6 +556,19 @@ void RtpTransportControllerSend::OnReceivedEstimatedBitrate(uint32_t bitrate) {
+   });
+ }
+ 
++// add it for mustang
++void RtpTransportControllerSend::OnReceivedDiffRequest(int32_t diff){
++  DiffUpadte diffmsg;
++  diffmsg.diff_time = Timestamp::Millis(clock_->TimeInMilliseconds());
++  diffmsg.diff=diff;
++  task_queue_.PostTask([this,diffmsg]() {
++    RTC_DCHECK_RUN_ON(&task_queue_);
++    if (controller_){
++      controller_->OnDiffFeedbackFlag(diffmsg);
++    }
++  });
++}
++
+ void RtpTransportControllerSend::OnReceivedRtcpReceiverReport(
+     const ReportBlockList& report_blocks,
+     int64_t rtt_ms,
+@@ -607,6 +639,7 @@ void RtpTransportControllerSend::OnRemoteNetworkEstimate(
+ }
+ 
+ void RtpTransportControllerSend::MaybeCreateControllers() {
++  // 创建拥塞控制器
+   RTC_DCHECK(!controller_);
+   RTC_DCHECK(!control_handler_);
+ 
+@@ -684,12 +717,25 @@ void RtpTransportControllerSend::PostUpdates(NetworkControlUpdate update) {
+   if (update.pacer_config) {
+     pacer()->SetPacingRates(update.pacer_config->data_rate(),
+                             update.pacer_config->pad_rate());
++    // 实现drl cc可以在这里修改pacing_raet
++    // pacer()->SetPacingRates(DataRate::KilobitsPerSec(my_decision), DataRate::Zero());
++    int64_t now = clock_->TimeInMilliseconds();
++    // 此处获取webrtc pacer发送速率
++    FILE *p = fopen("/home/yec/yec/data/pacer.txt","a+");
++    if (p == NULL) {
++      printf("cannot open it!");
++    }
++    fprintf(p, "time:%ld ", now);
++    fprintf(p, "%s%ld\n", "pacer datarate= ", update.pacer_config->data_rate().bps());
++    fclose(p);
+   }
+   for (const auto& probe : update.probe_cluster_configs) {
+     pacer()->CreateProbeCluster(probe.target_data_rate, probe.id);
+   }
+   if (update.target_rate) {
+     control_handler_->SetTargetRate(*update.target_rate);
++    // 实现drl cc可以在这里修改target_Rate
++    // control_handler_->SetTargetRate(DataRate::KilobitsPerSec(my_decision));
+     UpdateControlState();
+   }
+ }
+diff --git a/call/rtp_transport_controller_send.h b/call/rtp_transport_controller_send.h
+index 62af78ceb8..3c4ee3fed2 100644
+--- a/call/rtp_transport_controller_send.h
++++ b/call/rtp_transport_controller_send.h
+@@ -8,6 +8,7 @@
+  *  be found in the AUTHORS file in the root of the source tree.
+  */
+ 
++#define CCA_GCC
+ #ifndef CALL_RTP_TRANSPORT_CONTROLLER_SEND_H_
+ #define CALL_RTP_TRANSPORT_CONTROLLER_SEND_H_
+ 
+@@ -50,7 +51,9 @@ class RtpTransportControllerSend final
+     : public RtpTransportControllerSendInterface,
+       public RtcpBandwidthObserver,
+       public TransportFeedbackObserver,
+-      public NetworkStateEstimateObserver {
++      public NetworkStateEstimateObserver,
++      // mustang add it
++      public RtcpDiffObserver {
+  public:
+   RtpTransportControllerSend(
+       Clock* clock,
+@@ -98,6 +101,8 @@ class RtpTransportControllerSend final
+                              const rtc::NetworkRoute& network_route) override;
+   void OnNetworkAvailability(bool network_available) override;
+   RtcpBandwidthObserver* GetBandwidthObserver() override;
++  // mustang add it
++  RtcpDiffObserver* GetDiffObserver() override;
+   int64_t GetPacerQueuingDelayMs() const override;
+   absl::optional<Timestamp> GetFirstPacketTime() const override;
+   void EnablePeriodicAlrProbing(bool enable) override;
+@@ -123,7 +128,10 @@ class RtpTransportControllerSend final
+   // Implements TransportFeedbackObserver interface
+   void OnAddPacket(const RtpPacketSendInfo& packet_info) override;
+   void OnTransportFeedback(const rtcp::TransportFeedback& feedback) override;
+-
++
++  // mustang add it
++  // Implements RtcpDiffObserver interface
++  void OnReceivedDiffRequest (int32_t diff) override;
+   // Implements NetworkStateEstimateObserver interface
+   void OnRemoteNetworkEstimate(NetworkStateEstimate estimate) override;
+ 
+diff --git a/call/rtp_transport_controller_send_interface.h b/call/rtp_transport_controller_send_interface.h
+index f68c4bf3dd..0b5649852b 100644
+--- a/call/rtp_transport_controller_send_interface.h
++++ b/call/rtp_transport_controller_send_interface.h
+@@ -131,6 +131,8 @@ class RtpTransportControllerSendInterface {
+       const rtc::NetworkRoute& network_route) = 0;
+   virtual void OnNetworkAvailability(bool network_available) = 0;
+   virtual RtcpBandwidthObserver* GetBandwidthObserver() = 0;
++  // add it for mustang
++  virtual RtcpDiffObserver* GetDiffObserver() = 0;
+   virtual int64_t GetPacerQueuingDelayMs() const = 0;
+   virtual absl::optional<Timestamp> GetFirstPacketTime() const = 0;
+   virtual void EnablePeriodicAlrProbing(bool enable) = 0;
+diff --git a/call/rtp_video_sender.cc b/call/rtp_video_sender.cc
+index 78cf2817b3..abd0a323ae 100644
+--- a/call/rtp_video_sender.cc
++++ b/call/rtp_video_sender.cc
+@@ -208,6 +208,8 @@ std::vector<RtpStreamSender> CreateRtpStreamSenders(
+   configuration.intra_frame_callback = observers.intra_frame_callback;
+   configuration.rtcp_loss_notification_observer =
+       observers.rtcp_loss_notification_observer;
++  // mustang add it
++  configuration.differ_callback = transport->GetDiffObserver();
+   configuration.bandwidth_callback = bandwidth_callback;
+   configuration.network_state_estimate_observer =
+       transport->network_state_estimate_observer();
+diff --git a/call/test/mock_rtp_transport_controller_send.h b/call/test/mock_rtp_transport_controller_send.h
+index 8d637a3b5c..bfa1e6aba0 100644
+--- a/call/test/mock_rtp_transport_controller_send.h
++++ b/call/test/mock_rtp_transport_controller_send.h
+@@ -80,6 +80,8 @@ class MockRtpTransportControllerSend
+               (override));
+   MOCK_METHOD(void, OnNetworkAvailability, (bool), (override));
+   MOCK_METHOD(RtcpBandwidthObserver*, GetBandwidthObserver, (), (override));
++  // add it for mustang
++  MOCK_METHOD(RtcpDiffObserver*, GetDiffObserver, (), (override));
+   MOCK_METHOD(int64_t, GetPacerQueuingDelayMs, (), (const, override));
+   MOCK_METHOD(absl::optional<Timestamp>,
+               GetFirstPacketTime,
+diff --git a/common_video/video_render_frames.cc b/common_video/video_render_frames.cc
+index 5ef51f2805..af6cbe9d01 100644
+--- a/common_video/video_render_frames.cc
++++ b/common_video/video_render_frames.cc
+@@ -64,6 +64,14 @@ int32_t VideoRenderFrames::AddFrame(VideoFrame&& new_frame) {
+     RTC_LOG(LS_WARNING) << "Frame too long into the future, timestamp="
+                         << new_frame.timestamp();
+     ++frames_dropped_;
++    FILE *p=fopen("/home/yec/yec/data/fd.txt","a+");
++    if (p==NULL){
++      printf("cannot open it!");
++    }
++    fprintf(p,"time:%ld ", time_now);
++    fprintf(p,"%s%d ", "reason = ",2);
++    fprintf(p,"%s%zu\n","drop = ",frames_dropped_);
++    fclose(p);
+     return -1;
+   }
+ 
+diff --git a/examples/peerconnection/client/conductor.cc b/examples/peerconnection/client/conductor.cc
+index 65958a445d..c92b0152ef 100644
+--- a/examples/peerconnection/client/conductor.cc
++++ b/examples/peerconnection/client/conductor.cc
+@@ -71,9 +71,11 @@ class DummySetSessionDescriptionObserver
+ class CapturerTrackSource : public webrtc::VideoTrackSource {
+  public:
+   static rtc::scoped_refptr<CapturerTrackSource> Create() {
+-    const size_t kWidth = 640;
+-    const size_t kHeight = 480;
+-    const size_t kFps = 30;
++    // 这里也可以限制视频的分辨率/帧率
++    const size_t kWidth = 1920;
++    const size_t kHeight = 1080;
++    // 把帧率限制到了最大25
++    const size_t kFps = 25;
+     std::unique_ptr<webrtc::test::VcmCapturer> capturer;
+     std::unique_ptr<webrtc::VideoCaptureModule::DeviceInfo> info(
+         webrtc::VideoCaptureFactory::CreateDeviceInfo());
+diff --git a/examples/peerconnection/client/linux/main_wnd.cc b/examples/peerconnection/client/linux/main_wnd.cc
+index e9b6a514b1..475b857d85 100644
+--- a/examples/peerconnection/client/linux/main_wnd.cc
++++ b/examples/peerconnection/client/linux/main_wnd.cc
+@@ -228,7 +228,7 @@ bool GtkMainWnd::Create() {
+   window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+   if (window_) {
+     gtk_window_set_position(GTK_WINDOW(window_), GTK_WIN_POS_CENTER);
+-    gtk_window_set_default_size(GTK_WINDOW(window_), 640, 480);
++    gtk_window_set_default_size(GTK_WINDOW(window_), 1280, 720);
+     gtk_window_set_title(GTK_WINDOW(window_), "PeerConnection client");
+     g_signal_connect(G_OBJECT(window_), "delete-event",
+                      G_CALLBACK(&OnDestroyedCallback), this);
+@@ -437,80 +437,47 @@ void GtkMainWnd::OnRowActivated(GtkTreeView* tree_view,
+   }
+ }
+ 
+-void GtkMainWnd::OnRedraw() {
+-  gdk_threads_enter();
+-
+-  VideoRenderer* remote_renderer = remote_renderer_.get();
+-  if (remote_renderer && remote_renderer->image() != NULL &&
+-      draw_area_ != NULL) {
+-    width_ = remote_renderer->width();
+-    height_ = remote_renderer->height();
+-
+-    if (!draw_buffer_.get()) {
+-      draw_buffer_size_ = (width_ * height_ * 4) * 4;
+-      draw_buffer_.reset(new uint8_t[draw_buffer_size_]);
+-      gtk_widget_set_size_request(draw_area_, width_ * 2, height_ * 2);
+-    }
+-
+-    const uint32_t* image =
+-        reinterpret_cast<const uint32_t*>(remote_renderer->image());
+-    uint32_t* scaled = reinterpret_cast<uint32_t*>(draw_buffer_.get());
+-    for (int r = 0; r < height_; ++r) {
+-      for (int c = 0; c < width_; ++c) {
+-        int x = c * 2;
+-        scaled[x] = scaled[x + 1] = image[c];
+-      }
+-
+-      uint32_t* prev_line = scaled;
+-      scaled += width_ * 2;
+-      memcpy(scaled, prev_line, (width_ * 2) * 4);
+-
+-      image += width_;
+-      scaled += width_ * 2;
+-    }
+-
+-    VideoRenderer* local_renderer = local_renderer_.get();
+-    if (local_renderer && local_renderer->image()) {
+-      image = reinterpret_cast<const uint32_t*>(local_renderer->image());
+-      scaled = reinterpret_cast<uint32_t*>(draw_buffer_.get());
+-      // Position the local preview on the right side.
+-      scaled += (width_ * 2) - (local_renderer->width() / 2);
+-      // right margin...
+-      scaled -= 10;
+-      // ... towards the bottom.
+-      scaled += (height_ * width_ * 4) - ((local_renderer->height() / 2) *
+-                                          (local_renderer->width() / 2) * 4);
+-      // bottom margin...
+-      scaled -= (width_ * 2) * 5;
+-      for (int r = 0; r < local_renderer->height(); r += 2) {
+-        for (int c = 0; c < local_renderer->width(); c += 2) {
+-          scaled[c / 2] = image[c + r * local_renderer->width()];
++void GtkMainWnd::OnRedraw()
++{
++
++   gdk_threads_enter();
++
++    VideoRenderer* remote_renderer = remote_renderer_.get();
++    if (remote_renderer && remote_renderer->image() != NULL && draw_area_ != NULL) {
++        width_ = remote_renderer->width();
++        height_ = remote_renderer->height();
++        int width = 1920; int height = 1080;
++        if (!draw_buffer_.get()) {
++            draw_buffer_size_ = (width * height) * 4;
++            draw_buffer_.reset(new uint8_t[draw_buffer_size_]);
++            gtk_widget_set_size_request(draw_area_, width, height);
++        }
++ 
++        const uint32_t* image = reinterpret_cast<const uint32_t*>(remote_renderer->image());
++        uint32_t* scaled = reinterpret_cast<uint32_t*>(draw_buffer_.get());
++        memset(scaled, 0xff, draw_buffer_size_);
++        for (int r = 0; r < height_; r += 1) {
++            for (int c = 0; c < width_; c += 1) {
++                int x = c / 1;
++                scaled[x] = image[c];
++            }
++            image += width_;
++            scaled += width_;
+         }
+-        scaled += width_ * 2;
+-      }
++        gtk_widget_queue_draw(draw_area_);
+     }
+-
+-#if GTK_MAJOR_VERSION == 2
+-    gdk_draw_rgb_32_image(draw_area_->window,
+-                          draw_area_->style->fg_gc[GTK_STATE_NORMAL], 0, 0,
+-                          width_ * 2, height_ * 2, GDK_RGB_DITHER_MAX,
+-                          draw_buffer_.get(), (width_ * 2) * 4);
+-#else
+-    gtk_widget_queue_draw(draw_area_);
+-#endif
+-  }
+-
+-  gdk_threads_leave();
++ 
++    gdk_threads_leave();
+ }
+ 
+ void GtkMainWnd::Draw(GtkWidget* widget, cairo_t* cr) {
+ #if GTK_MAJOR_VERSION != 2
+   cairo_format_t format = CAIRO_FORMAT_ARGB32;
+   cairo_surface_t* surface = cairo_image_surface_create_for_data(
+-      draw_buffer_.get(), format, width_ * 2, height_ * 2,
+-      cairo_format_stride_for_width(format, width_ * 2));
++      draw_buffer_.get(), format, width_ * 1, height_ * 1,
++      cairo_format_stride_for_width(format, width_ * 1));
+   cairo_set_source_surface(cr, surface, 0, 0);
+-  cairo_rectangle(cr, 0, 0, width_ * 2, height_ * 2);
++  cairo_rectangle(cr, 0, 0, width_ * 1, height_ * 1);
+   cairo_fill(cr);
+   cairo_surface_destroy(surface);
+ #else
+diff --git a/media/base/media_config.h b/media/base/media_config.h
+index be314a8aa3..bf01d768dd 100644
+--- a/media/base/media_config.h
++++ b/media/base/media_config.h
+@@ -24,6 +24,7 @@ struct MediaConfig {
+   struct Video {
+     // Enable WebRTC CPU Overuse Detection. This flag comes from the
+     // PeerConnection constraint 'googCpuOveruseDetection'.
++    // webrtc默认的分辨率/帧率调整开关
+     bool enable_cpu_adaptation = true;
+ 
+     // Enable WebRTC suspension of video. No video frames will be sent
+diff --git a/media/base/media_constants.cc b/media/base/media_constants.cc
+index da5e7a8adf..a849e32ab7 100644
+--- a/media/base/media_constants.cc
++++ b/media/base/media_constants.cc
+@@ -113,8 +113,8 @@ const char kH264FmtpSpropParameterSets[] = "sprop-parameter-sets";
+ const char kH264FmtpSpsPpsIdrInKeyframe[] = "sps-pps-idr-in-keyframe";
+ const char kH264ProfileLevelConstrainedBaseline[] = "42e01f";
+ const char kH264ProfileLevelConstrainedHigh[] = "640c1f";
+-
+-const int kDefaultVideoMaxFramerate = 60;
++// 修改默认帧率最大为30
++const int kDefaultVideoMaxFramerate = 30;
+ 
+ const size_t kConferenceMaxNumSpatialLayers = 3;
+ const size_t kConferenceMaxNumTemporalLayers = 3;
+diff --git a/media/base/video_adapter.cc b/media/base/video_adapter.cc
+index 4785dfcfe2..964805ff1f 100644
+--- a/media/base/video_adapter.cc
++++ b/media/base/video_adapter.cc
+@@ -15,13 +15,19 @@
+ #include <cstdlib>
+ #include <limits>
+ #include <utility>
+-
++#include <fstream>
++#include <fcntl.h>
+ #include "absl/types/optional.h"
+ #include "media/base/video_common.h"
+ #include "rtc_base/checks.h"
++#include "rtc_base/sharedlist.h"
+ #include "rtc_base/logging.h"
+ #include "rtc_base/time_utils.h"
+ #include "system_wrappers/include/field_trial.h"
++#include <deque>
++int shared_frame_index = 0;
++// drl决策间隔
++int drl_interval = 2000;
+ 
+ namespace {
+ 
+@@ -37,6 +43,7 @@ struct Fraction {
+ 
+   // Determines number of output pixels if both width and height of an input of
+   // `input_pixels` pixels is scaled with the fraction numerator / denominator.
++  // 计算总像素数量
+   int scale_pixel_count(int input_pixels) {
+     return (numerator * numerator * input_pixels) / (denominator * denominator);
+   }
+@@ -138,21 +145,60 @@ VideoAdapter::VideoAdapter(int source_resolution_alignment)
+       resolution_alignment_(source_resolution_alignment),
+       resolution_request_target_pixel_count_(std::numeric_limits<int>::max()),
+       resolution_request_max_pixel_count_(std::numeric_limits<int>::max()),
+-      max_framerate_request_(std::numeric_limits<int>::max()) {}
++      max_framerate_request_(std::numeric_limits<int>::max()) {
++      // 与drl通信
++      clientSocket = socket(AF_INET, SOCK_STREAM, 0);
++}
+ 
+ VideoAdapter::VideoAdapter() : VideoAdapter(1) {}
+ 
+-VideoAdapter::~VideoAdapter() {}
++VideoAdapter::~VideoAdapter() {
++    close(clientSocket);
++}
++
++std::string VideoAdapter::produce_msg() {
++  if (SharedList::bw_list()->size() < 5 || height_list.size() < 5 ||
++    SharedList::qp_list()->size() < 5 || SharedList::vb_list()->size() < 5)
++    return "";
++  std::string msg = "bw=";
++  for (int bw : *SharedList::bw_list()) 
++    msg += std::to_string(bw) + ",";
++  msg += "|vb=";
++  for (int vb : *SharedList::vb_list()) 
++    msg += std::to_string(vb) + ",";  
++  msg += "|rtt=";
++  for (int rtt : *SharedList::rtt_list()) 
++    msg += std::to_string(rtt) + ",";     
++  msg += "|loss=";
++  for (int loss : *SharedList::loss_list()) 
++    msg += std::to_string(loss) + ",";    
++  msg += "|qp=";
++  for (int qp : *SharedList::qp_list()) 
++    msg += std::to_string(qp) + ",";
++  msg += "|height=";
++  for (int height : height_list) 
++    msg += std::to_string(height) + ",";
++  msg += "|fps=";
++  for (int fps : fps_list)
++    msg += std::to_string(fps) + ",";
++  msg += "|\n";
++  return msg;
++}
+ 
+ bool VideoAdapter::DropFrame(int64_t in_timestamp_ns) {
++  // 获取最大帧率限制
+   int max_fps = max_framerate_request_;
++  // 如果用户设置了最大帧率，则从请求的帧率和设置的帧率取最小值
+   if (max_fps_)
+     max_fps = std::min(max_fps, *max_fps_);
+-
++  // 加入限制
++  max_fps = std::min(max_fps, abr_max_fps);
++  RTC_LOG(LS_INFO) << "Print the frame rate:" << max_fps;
+   framerate_controller_.SetMaxFramerate(max_fps);
+   return framerate_controller_.ShouldDropFrame(in_timestamp_ns);
+ }
+ 
++// 自适应分辨率
+ bool VideoAdapter::AdaptFrameResolution(int in_width,
+                                         int in_height,
+                                         int64_t in_timestamp_ns,
+@@ -161,30 +207,89 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+                                         int* out_width,
+                                         int* out_height) {
+   webrtc::MutexLock lock(&mutex_);
++  // add it for drl
++  if (drl_flag == true) {
++    if (!IsConnected) {
++      clientSocket = socket(AF_INET, SOCK_STREAM, 0);
++      int serverPort = 2345;
++      sockaddr_in serverAddr;
++      serverAddr.sin_family = AF_INET;
++      serverAddr.sin_port = htons(serverPort);
++      inet_pton(AF_INET, "127.0.0.1", &serverAddr.sin_addr); 
++      IsConnected = true;
++      if (connect(clientSocket, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
++          std::cerr << "Failed to connect to server" << std::endl;
++          IsConnected = false;
++          close(clientSocket);
++      }
++      if (fcntl(clientSocket, F_SETFL, O_NONBLOCK) == -1) {
++          std::cerr << "Failed to set socket to non-blocking mode" << std::endl;
++          close(clientSocket);
++      }
++    }
++    int current_ts_ms = in_timestamp_ns / 1000000;
++    // 2s 进行一次决策
++    if (last_ts_ms == -1 || current_ts_ms - last_ts_ms > 2000) {
++        std::string msg = produce_msg();
++        if (msg != "") {
++          if (send(clientSocket, msg.c_str(), msg.length(), 0) == -1) {
++            std::cerr << "Failed to send message to the server." << std::endl;
++            close(clientSocket);
++          }
++          last_ts_ms = current_ts_ms;
++        }
++    }
++    char buf[1024];
++    memset(buf, 0, sizeof(buf));
++    ssize_t recv_result = recv(clientSocket, buf, sizeof(buf), 0);
++    if (recv_result == -1) {
++        if (errno == EWOULDBLOCK || errno == EAGAIN) {
++            std::cout << "No data available" << std::endl;
++        } else {
++            std::cerr << "Failed to receive data: " << strerror(errno) << std::endl;
++        }
++    } else if (recv_result == 0) {
++      // 连接已经关闭
++    }
++    else {
++      *SharedList::dec_str() = std::string(buf);
++    }
++    std::cout << "drl_abr_decision=" << *SharedList::dec_str << std::endl;
++    std::cout << "end drl logic" << std::endl;
++  }
++
++  // end it for 
++
++  // 统计要调整的视频帧率 和 最终输出帧数frames_out_ 计算丢掉的帧数    
+   ++frames_in_;
+ 
+   // The max output pixel count is the minimum of the requests from
+   // OnOutputFormatRequest and OnResolutionFramerateRequest.
++  // 最大输出像素数是来自OnOutputFormatRequest和OnResolutionFramerateRequest的请求中的最小值。
+   int max_pixel_count = resolution_request_max_pixel_count_;
+ 
+   // Select target aspect ratio and max pixel count depending on input frame
+   // orientation.
++  // 根据输入帧（摄像头采集到的）来进行决定 target_aspect_ratio
+   absl::optional<std::pair<int, int>> target_aspect_ratio;
+   if (in_width > in_height) {
++    // 目标宽高比 = 横屏宽高比
+     target_aspect_ratio = target_landscape_aspect_ratio_;
+     if (max_landscape_pixel_count_)
++      // 最大像素数
+       max_pixel_count = std::min(max_pixel_count, *max_landscape_pixel_count_);
+   } else {
+     target_aspect_ratio = target_portrait_aspect_ratio_;
+     if (max_portrait_pixel_count_)
+       max_pixel_count = std::min(max_pixel_count, *max_portrait_pixel_count_);
+   }
+-
++  // 在设置的值 和 码率影响的值中取最小值
+   int target_pixel_count =
+       std::min(resolution_request_target_pixel_count_, max_pixel_count);
+-
+-  // Drop the input frame if necessary.
++  // Drop the input frame if necessary. 必要情况下，进行丢帧
++  // 这里如何设置的分辨率<= 0 或者不需要该帧则会丢帧
+   if (max_pixel_count <= 0 || DropFrame(in_timestamp_ns)) {
++    // 记录丢帧的信息
+     // Show VAdapt log every 90 frames dropped. (3 seconds)
+     if ((frames_in_ - frames_out_) % 90 == 0) {
+       // TODO(fbarchard): Reduce to LS_VERBOSE when adapter info is not needed
+@@ -202,7 +307,7 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+     // Drop frame.
+     return false;
+   }
+-
++  // 开始计算输入应该被裁减的分辨率
+   // Calculate how the input should be cropped.
+   if (!target_aspect_ratio || target_aspect_ratio->first <= 0 ||
+       target_aspect_ratio->second <= 0) {
+@@ -222,6 +327,7 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+                 max_pixel_count, variable_start_scale_factor_);
+   // Adjust cropping slightly to get correctly aligned output size and a perfect
+   // scale factor.
++  // 四舍五入，保持编码器要求的分辨率对齐
+   *cropped_width = roundUp(*cropped_width,
+                            scale.denominator * resolution_alignment_, in_width);
+   *cropped_height = roundUp(
+@@ -230,8 +336,56 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+   RTC_DCHECK_EQ(0, *cropped_height % scale.denominator);
+ 
+   // Calculate final output size.
++  // 计算最后的分辨率
+   *out_width = *cropped_width / scale.denominator * scale.numerator;
+   *out_height = *cropped_height / scale.denominator * scale.numerator;
++  if (drl_flag == true) {
++    // 没有和服务器进行连接 或者 服务器没有决策
++    if (IsConnected == false) {
++      *out_width = abr_max_width;
++      *out_height = abr_max_height;
++      max_framerate_request_ = abr_max_fps;
++    }
++    else {
++      // drl decision档位解读（表二）：https://m037wlgj7r.feishu.cn/docx/JMsadmr2roGSpUx6lI2ckEg0nzd
++      auto comma_pos = SharedList::dec_str()->find(',');
++      *out_height = std::stoi(SharedList::dec_str()->substr(0, comma_pos));
++      *out_width = *out_height / 9 * 16;
++      max_framerate_request_ = std::stoi(SharedList::dec_str()->substr(comma_pos + 1));
++      // max_framerate_request_ = abr_max_fps;
++      RTC_LOG(LS_INFO) << "DRL height=" << *out_height;
++      RTC_LOG(LS_INFO) << "DRL fps=" << max_framerate_request_;
++    }
++  }
++  
++  // 加入限制
++  *out_width = std::min(abr_max_width, *out_width);
++  *out_height = std::min(abr_max_height, *out_height);
++  max_framerate_request_ = std::min(max_framerate_request_, abr_max_fps);
++  // 对比模式, 关闭hughes drl 并且 hughes_flag (WebRTC balanced对比)
++  if (drl_flag == false && hughes_flag == true) {
++    *out_width = std::min(balanced_width, *out_width);
++    *out_height = std::min(balanced_height, *out_height);
++    max_framerate_request_ = std::min(balanced_fps, max_framerate_request_);
++  }
++  // 把分辨率和帧率写入文件
++  std::ofstream outfile;
++  if (file_flag == 0) {
++    outfile.open("/home/yec/yec/data/frame_size.txt", std::ios::trunc);
++    file_flag = 1;
++  }
++  else
++    outfile.open("/home/yec/yec/data/frame_size.txt", std::ios::app);
++  // 设置输出流的本地化为UTF-8
++  if (outfile.is_open()) {
++    // 写入文件
++    auto at_time = in_timestamp_ns / 1000;
++    outfile << "timestamp:" << at_time << " index:"<< shared_frame_index <<
++      " width:" << *out_width << " height:" <<
++        *out_height <<" max_fps:" << max_framerate_request_;
++    outfile << std::endl;
++    outfile.close();
++  }
+   RTC_DCHECK_EQ(0, *out_width % resolution_alignment_);
+   RTC_DCHECK_EQ(0, *out_height % resolution_alignment_);
+ 
+@@ -255,7 +409,24 @@ bool VideoAdapter::AdaptFrameResolution(int in_width,
+ 
+   previous_width_ = *out_width;
+   previous_height_ = *out_height;
+-
++  prev_fps = max_framerate_request_;
++  // 记录分辨率、帧率信息
++  if (update_ms ==  0 || height_list.size() < 5 || fps_list.size() < 5) {
++    while (height_list.size() < 5)
++      height_list.push_back(previous_height_);
++    while (fps_list.size() < 5)
++      fps_list.push_back(prev_fps);
++    update_ms = in_timestamp_ns / 1000000;
++  }
++  else {
++    if (in_timestamp_ns / 1000000 - update_ms > drl_interval / 5) {
++      height_list.pop_front();
++      height_list.push_back(previous_height_);
++      fps_list.pop_front();
++      fps_list.push_back(prev_fps);
++      update_ms = in_timestamp_ns / 1000000;
++    }
++  }
+   return true;
+ }
+ 
+diff --git a/media/base/video_adapter.h b/media/base/video_adapter.h
+index 1bae10d419..b4fd8f6d34 100644
+--- a/media/base/video_adapter.h
++++ b/media/base/video_adapter.h
+@@ -14,7 +14,13 @@
+ #include <stdint.h>
+ 
+ #include <utility>
+-
++#include <iostream>
++#include <sys/socket.h>
++#include <netinet/in.h>
++#include <arpa/inet.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++#include <deque>
+ #include "absl/types/optional.h"
+ #include "api/video/video_source_interface.h"
+ #include "common_video/framerate_controller.h"
+@@ -37,6 +43,30 @@ class RTC_EXPORT VideoAdapter {
+   // by `source_resolution_alignment`.
+   explicit VideoAdapter(int source_resolution_alignment);
+   virtual ~VideoAdapter();
++  
++  // used for DRL [start]
++  std::string produce_msg();
++  bool IsConnected = false;
++  int clientSocket = -1;
++  bool drl_flag = false;
++  bool hughes_flag = false;
++  // 用于判别DRL决策间隔
++  int last_ts_ms = -1;
++  int prev_fps = 0;
++  // 用于判别height_list, fps_list更新时间
++  int update_ms = 0;
++  // used for DRL [end]
++  bool file_flag = false;
++  int abr_max_height = 720;
++  int abr_max_width = 1280;
++  int abr_max_fps = 30;
++  std::deque<int> height_list;
++  std::deque<int> fps_list;
++  // used for debug [start]
++  int balanced_width = 1280;
++  int balanced_height = 720;
++  int balanced_fps = 25;
++  // used for debug [end]
+ 
+   // Return the adapted resolution and cropping parameters given the
+   // input resolution. The input frame should first be cropped, then
+diff --git a/media/engine/internal_encoder_factory.cc b/media/engine/internal_encoder_factory.cc
+index bb550662f9..25de75288b 100644
+--- a/media/engine/internal_encoder_factory.cc
++++ b/media/engine/internal_encoder_factory.cc
+@@ -26,6 +26,7 @@ namespace webrtc {
+ 
+ std::vector<SdpVideoFormat> InternalEncoderFactory::SupportedFormats() {
+   std::vector<SdpVideoFormat> supported_codecs;
++  // 此处可以更改编码器
+   supported_codecs.push_back(SdpVideoFormat(cricket::kVp8CodecName));
+   for (const webrtc::SdpVideoFormat& format : webrtc::SupportedVP9Codecs())
+     supported_codecs.push_back(format);
+diff --git a/modules/congestion_controller/goog_cc/bitrate_estimator.cc b/modules/congestion_controller/goog_cc/bitrate_estimator.cc
+index 09b214a798..46b55db17c 100644
+--- a/modules/congestion_controller/goog_cc/bitrate_estimator.cc
++++ b/modules/congestion_controller/goog_cc/bitrate_estimator.cc
+@@ -74,10 +74,13 @@ void BitrateEstimator::Update(Timestamp at_time, DataSize amount, bool in_alr) {
+   if (bitrate_sample_kbps < 0.0f)
+     return;
+   if (bitrate_estimate_kbps_ < 0.0f) {
++    // 初始化阶段，最终的码率直接使用一个窗口的结果
+     // This is the very first sample we get. Use it to initialize the estimate.
+     bitrate_estimate_kbps_ = bitrate_sample_kbps;
+     return;
+   }
++  // 对于小样本给与更大的不确定性，避免ALR阶段码率降低太多
++  // 同样，如果检测到ALR，也会给与更大的不确定性
+   // Optionally use higher uncertainty for very small samples to avoid dropping
+   // estimate and for samples obtained in ALR.
+   float scale = uncertainty_scale_;
+@@ -87,6 +90,10 @@ void BitrateEstimator::Update(Timestamp at_time, DataSize amount, bool in_alr) {
+     // Optionally use higher uncertainty for samples obtained during ALR.
+     scale = uncertainty_scale_in_alr_;
+   }
++  // 不确定性的计算：
++  // * 小样本、ALR引入不确定性
++  // * 当前窗口与估计样本与估计的码率偏差又引入不确定
++  // 分母为：估计码率+当前窗口计算码率
+   // Define the sample uncertainty as a function of how far away it is from the
+   // current estimate. With low values of uncertainty_symmetry_cap_ we add more
+   // uncertainty to increases than to decreases. For higher values we approach
+@@ -96,20 +103,25 @@ void BitrateEstimator::Update(Timestamp at_time, DataSize amount, bool in_alr) {
+       (bitrate_estimate_kbps_ +
+        std::min(bitrate_sample_kbps,
+                 uncertainty_symmetry_cap_.Get().kbps<float>()));
+-
++  
++  // 方差
+   float sample_var = sample_uncertainty * sample_uncertainty;
++  // 贝叶斯估计
+   // Update a bayesian estimate of the rate, weighting it lower if the sample
+   // uncertainty is large.
+   // The bitrate estimate uncertainty is increased with each update to model
+   // that the bitrate changes over time.
+   float pred_bitrate_estimate_var = bitrate_estimate_var_ + 5.f;
++  // add ls_info
++  RTC_LOG(LS_INFO) << "windows " << bitrate_sample_kbps;
+   bitrate_estimate_kbps_ = (sample_var * bitrate_estimate_kbps_ +
+                             pred_bitrate_estimate_var * bitrate_sample_kbps) /
+-                           (sample_var + pred_bitrate_estimate_var);
++                           (sample_var + pred_bitrate_estimate_var);              
+   bitrate_estimate_kbps_ =
+       std::max(bitrate_estimate_kbps_, estimate_floor_.Get().kbps<float>());
+   bitrate_estimate_var_ = sample_var * pred_bitrate_estimate_var /
+                           (sample_var + pred_bitrate_estimate_var);
++  RTC_LOG(LS_INFO) << "acknowledged_bitrate " << bitrate_estimate_kbps_;
+   BWE_TEST_LOGGING_PLOT(1, "acknowledged_bitrate", at_time.ms(),
+                         bitrate_estimate_kbps_ * 1000);
+ }
+diff --git a/modules/congestion_controller/goog_cc/delay_based_bwe.cc b/modules/congestion_controller/goog_cc/delay_based_bwe.cc
+index 2ae5441ef4..937f6cf155 100644
+--- a/modules/congestion_controller/goog_cc/delay_based_bwe.cc
++++ b/modules/congestion_controller/goog_cc/delay_based_bwe.cc
+@@ -217,17 +217,26 @@ DelayBasedBwe::Result DelayBasedBwe::MaybeUpdateEstimate(
+ 
+   // Currently overusing the bandwidth.
+   if (active_delay_detector_->State() == BandwidthUsage::kBwOverusing) {
++    // has_once_detected_overuse_：检测过一次overuse
++    // TimeToReduceFurther: 还没有到降低带宽的时间
++    // 如果在ALR状态下检测到overuse，此时的ACK码率因为发送数据量较少不能代表实际情况
++    // 使用上次的估计带宽作为ACK码率
+     if (has_once_detected_overuse_ && in_alr && alr_limited_backoff_enabled_) {
+       if (rate_control_.TimeToReduceFurther(at_time, prev_bitrate_)) {
+         result.updated =
+             UpdateEstimate(at_time, prev_bitrate_, &result.target_bitrate);
++        // ALR状态需要继续“hold”
+         result.backoff_in_alr = true;
+       }
+-    } else if (acked_bitrate &&
++    }
++    // 如果存在ACK码率，那么按照实际ACK码率去改变带宽即可 
++    else if (acked_bitrate &&
+                rate_control_.TimeToReduceFurther(at_time, *acked_bitrate)) {
+       result.updated =
+           UpdateEstimate(at_time, acked_bitrate, &result.target_bitrate);
+-    } else if (!acked_bitrate && rate_control_.ValidEstimate() &&
++    }
++    // 在还没有检测到ACK码率之前就检测到overuse，每200ms降低50%码率
++     else if (!acked_bitrate && rate_control_.ValidEstimate() &&
+                rate_control_.InitialTimeToReduceFurther(at_time)) {
+       // Overusing before we have a measured acknowledged bitrate. Reduce send
+       // rate by 50% every 200 ms.
+@@ -240,6 +249,7 @@ DelayBasedBwe::Result DelayBasedBwe::MaybeUpdateEstimate(
+     }
+     has_once_detected_overuse_ = true;
+   } else {
++    // 非overuse状态，如果有通过probe探测到带宽，那么则需要设置到AIMD中
+     if (probe_bitrate) {
+       result.probe = true;
+       result.updated = true;
+@@ -251,6 +261,7 @@ DelayBasedBwe::Result DelayBasedBwe::MaybeUpdateEstimate(
+       result.recovered_from_overuse = recovered_from_overuse;
+     }
+   }
++  // 更新prev_bitrate_、prev_state_
+   BandwidthUsage detector_state = active_delay_detector_->State();
+   if ((result.updated && prev_bitrate_ != result.target_bitrate) ||
+       detector_state != prev_state_) {
+diff --git a/modules/congestion_controller/goog_cc/goog_cc_network_control.cc b/modules/congestion_controller/goog_cc/goog_cc_network_control.cc
+index 2344f45a65..ddecbb15a2 100644
+--- a/modules/congestion_controller/goog_cc/goog_cc_network_control.cc
++++ b/modules/congestion_controller/goog_cc/goog_cc_network_control.cc
+@@ -20,7 +20,7 @@
+ #include <string>
+ #include <utility>
+ #include <vector>
+-
++#include <iostream>
+ #include "absl/strings/match.h"
+ #include "api/units/time_delta.h"
+ #include "logging/rtc_event_log/events/rtc_event_remote_estimate.h"
+@@ -29,25 +29,33 @@
+ #include "modules/remote_bitrate_estimator/include/bwe_defines.h"
+ #include "modules/remote_bitrate_estimator/test/bwe_test_logging.h"
+ #include "rtc_base/checks.h"
++#include "rtc_base/sharedlist.h"
+ #include "rtc_base/logging.h"
+ 
++extern int drl_interval;
+ namespace webrtc {
+ 
+ namespace {
+ // From RTCPSender video report interval.
++// loss based bitrate更新阈值
+ constexpr TimeDelta kLossUpdateInterval = TimeDelta::Millis(1000);
+ 
+ // Pacing-rate relative to our target send rate.
++// pacing rate和发送速率有关
+ // Multiplicative factor that is applied to the target bitrate to calculate
+ // the number of bytes that can be transmitted per interval.
++// per interval 传输的字节数= 这个参数*target rate
+ // Increasing this factor will result in lower delays in cases of bitrate
+ // overshoots from the encoder.
++// 在编码层bitrate过载的情况下，增加这个因子可以让dealy更低
+ constexpr float kDefaultPaceMultiplier = 2.5f;
+ 
+ // If the probe result is far below the current throughput estimate
+ // it's unlikely that the probe is accurate, so we don't want to drop too far.
+ // However, if we actually are overusing, we want to drop to something slightly
+ // below the current throughput estimate to drain the network queues.
++// 探测结果如果远低于当前吞吐量，则探测结果可能不太准确，因此不想下降太多
++// 如果真的过度使用，希望降低到略低于当前吞吐量估计值，以消灭排队现象
+ constexpr double kProbeDropThroughputFraction = 0.85;
+ 
+ int64_t GetBpsOrDefault(const absl::optional<DataRate>& rate,
+@@ -127,10 +135,16 @@ GoogCcNetworkController::GoogCcNetworkController(NetworkControllerConfig config,
+       key_value_config_->Lookup("WebRTC-Bwe-SafeResetOnRouteChange"));
+   if (delay_based_bwe_)
+     delay_based_bwe_->SetMinBitrate(congestion_controller::GetMinBitrate());
++  // add it for drl
++  clientSocket = socket(AF_INET, SOCK_STREAM, 0);
++}
++
++GoogCcNetworkController::~GoogCcNetworkController() {
++    close(clientSocket);
+ }
+ 
+-GoogCcNetworkController::~GoogCcNetworkController() {}
+ 
++// 开始网络探测
+ NetworkControlUpdate GoogCcNetworkController::OnNetworkAvailability(
+     NetworkAvailability msg) {
+   NetworkControlUpdate update;
+@@ -138,6 +152,7 @@ NetworkControlUpdate GoogCcNetworkController::OnNetworkAvailability(
+   return update;
+ }
+ 
++// 网络路由改变，按照接收方的速率来
+ NetworkControlUpdate GoogCcNetworkController::OnNetworkRouteChange(
+     NetworkRouteChange msg) {
+   if (safe_reset_on_route_change_) {
+@@ -178,9 +193,11 @@ NetworkControlUpdate GoogCcNetworkController::OnProcessInterval(
+     ProcessInterval msg) {
+   NetworkControlUpdate update;
+   if (initial_config_) {
++    // 初始化delay和loss based
+     update.probe_cluster_configs =
+         ResetConstraints(initial_config_->constraints);
+     update.pacer_config = GetPacingRates(msg.at_time);
++    // 开启ALR原因的探测
+ 
+     if (initial_config_->stream_based_config.requests_alr_probing) {
+       probe_controller_->EnablePeriodicAlrProbing(
+@@ -189,6 +206,7 @@ NetworkControlUpdate GoogCcNetworkController::OnProcessInterval(
+     absl::optional<DataRate> total_bitrate =
+         initial_config_->stream_based_config.max_total_allocated_bitrate;
+     if (total_bitrate) {
++      //为probe设置最大码率作为上界,生成probe clustre进行探测
+       auto probes = probe_controller_->OnMaxTotalAllocatedBitrate(
+           total_bitrate->bps(), msg.at_time.ms());
+       update.probe_cluster_configs.insert(update.probe_cluster_configs.end(),
+@@ -196,31 +214,40 @@ NetworkControlUpdate GoogCcNetworkController::OnProcessInterval(
+ 
+       max_total_allocated_bitrate_ = *total_bitrate;
+     }
++    // 初始化完成，释放
+     initial_config_.reset();
+   }
++  // 更新CC窗口中的pacing数据长度
+   if (congestion_window_pushback_controller_ && msg.pacer_queue) {
+     congestion_window_pushback_controller_->UpdatePacingQueue(
+         msg.pacer_queue->bytes());
+   }
++  // 更新码率
+   bandwidth_estimation_->UpdateEstimate(msg.at_time);
++  // 检测ALR
+   absl::optional<int64_t> start_time_ms =
+       alr_detector_->GetApplicationLimitedRegionStartTime();
++  // 如果处于ALR则快恢复探测
+   probe_controller_->SetAlrStartTimeMs(start_time_ms);
+-
++  
++  // 因为ALR开始探测
+   auto probes = probe_controller_->Process(msg.at_time.ms());
+   update.probe_cluster_configs.insert(update.probe_cluster_configs.end(),
+                                       probes.begin(), probes.end());
+ 
+   if (rate_control_settings_.UseCongestionWindow() &&
+       last_packet_received_time_.IsFinite() && !feedback_max_rtts_.empty()) {
++    // 根据rtt等更新CC窗口
+     UpdateCongestionWindowSize();
+   }
+   if (congestion_window_pushback_controller_ && current_data_window_) {
++    // 重新设置CC窗口
+     congestion_window_pushback_controller_->SetDataWindow(
+         *current_data_window_);
+   } else {
+     update.congestion_window = current_data_window_;
+   }
++  // update获取更新后的码率，probe等，同时对alr， probe_controller中的码率进行更新
+   MaybeTriggerOnNetworkChanged(&update, msg.at_time);
+   return update;
+ }
+@@ -251,6 +278,7 @@ NetworkControlUpdate GoogCcNetworkController::OnRoundTripTimeUpdate(
+ 
+ NetworkControlUpdate GoogCcNetworkController::OnSentPacket(
+     SentPacket sent_packet) {
++  // 每次发包之前更新ALR状态
+   alr_detector_->OnBytesSent(sent_packet.size.bytes(),
+                              sent_packet.send_time.ms());
+   acknowledged_bitrate_estimator_->SetAlr(
+@@ -403,6 +431,59 @@ void GoogCcNetworkController::UpdateCongestionWindowSize() {
+   current_data_window_ = data_window;
+ }
+ 
++// add it for mustang
++// OnReceivedDiffRequest调用
++void GoogCcNetworkController::OnDiffFeedbackFlag(DiffUpadte diffmsg){
++  // 队列最多放120个
++  if(diff_recorder.size() < 120)
++    diff_recorder.push_back(diffmsg.diff);
++  else {
++    diff_recorder.erase(diff_recorder.begin());
++    diff_recorder.push_back(diffmsg.diff);
++  };
++  // 队列小于10，直接break
++  if (diff_recorder.size() < 10) 
++    return;
++  int counter = 0;
++  for (size_t i = 0; i < diff_recorder.size(); i++) {
++    if (diff_recorder[i] < 0)
++      counter++;
++  }
++  double now_ratio = counter / diff_recorder.size();
++  if (now_ratio > diff_ratio) {
++    // 不能屏蔽带宽下降
++    FDT_state = false;
++    // 乘性减小
++    diff_ratio = diff_ratio * diff_backoff;
++    // 比 0.1 还小就没意义了
++    diff_ratio = std::max(0.1, diff_ratio);
++    // 记录乘性减小后的last_ratio
++    last_ratio = diff_ratio;
++    // diff_counter清空
++    diff_counter = 0;
++  }
++  else {
++    // 可以屏蔽带宽下降
++    FDT_state = true;
++    // 距离上次乘性减小的计数器增大
++    diff_counter++;
++    // cubic 增大
++    diff_ratio = last_ratio + diff_k * std::pow(diff_counter, 3);
++    // 比 0.5 大会严重影响QoE
++    diff_ratio = std::min(diff_ratio, 0.25);
++  }
++  RTC_LOG(LS_INFO) << "gcc diff = " << diffmsg.diff << " FDT_state = " << FDT_state;
++  FILE *p;
++  p=fopen("/home/yec/yec/data/diff.txt","a+");
++  if (p==NULL){
++    printf("cannot open it!");
++  }
++  fprintf(p,"time:%ld ", diffmsg.diff_time.ms());
++  fprintf(p,"%s%d\n","diff= ",diffmsg.diff);
++  fclose(p);
++}
++
++
+ NetworkControlUpdate GoogCcNetworkController::OnTransportPacketsFeedback(
+     TransportPacketsFeedback report) {
+   if (report.packet_feedbacks.empty()) {
+@@ -615,9 +696,210 @@ NetworkControlUpdate GoogCcNetworkController::GetNetworkState(
+ void GoogCcNetworkController::MaybeTriggerOnNetworkChanged(
+     NetworkControlUpdate* update,
+     Timestamp at_time) {
++  auto acknowledged_bitrate = acknowledged_bitrate_estimator_->bitrate();
++  DataRate avg_ack_bitrate = DataRate::Zero();
++  if (mustang_ack_flag) {
++    int current_ack_rate = 0;
++    if (acknowledged_bitrate) {
++      ack_recoder.emplace_back(acknowledged_bitrate.value());
++      if (ack_recoder.size() >= 50) {
++        for (auto ack_rate : ack_recoder) {
++          if (avg_ack_bitrate.bps() == 0)
++            avg_ack_bitrate = ack_rate;
++          else 
++            avg_ack_bitrate = 0.8 * avg_ack_bitrate + 0.2 * ack_rate;
++        }
++      }
++      current_ack_rate = acknowledged_bitrate.value().bps();
++    }
++    // ack 状态不好
++    if (current_ack_rate != 0 && ack_recoder.size() >= 50 &&
++      current_ack_rate < avg_ack_bitrate.bps() * ack_sigma) {
++      ack_state = true;
++      std::cout << "current_ack_rate=" << current_ack_rate <<" avg_ack_bitrate=" 
++        << avg_ack_bitrate.bps() << std::endl;
++    }
++    // ack 状态良好
++    else {
++      ack_state = false;
++    }
++    // 记录历史ack bitrate
++    if (ack_recoder.size() > 100) 
++      ack_recoder.erase(ack_recoder.begin());
++  }
++  // 从bandwidth_estimation 获得丢包率
+   uint8_t fraction_loss = bandwidth_estimation_->fraction_loss();
++  // RTT
+   TimeDelta round_trip_time = bandwidth_estimation_->round_trip_time();
+-  DataRate loss_based_target_rate = bandwidth_estimation_->target_rate();
++  // get bitrate
++  DataRate drl_bitrate = bandwidth_estimation_->target_rate();
++  int temp_bw =  static_cast<int>(bandwidth_estimation_->target_rate().kbps());
++  smooth_bw = SharedList::smooth_deal(smooth_bw, temp_bw, 0.8);
++  int temp_rtt = static_cast<int>(round_trip_time.ms());
++  smooth_rtt = SharedList::smooth_deal(smooth_rtt, temp_rtt, 0.8);
++  int temp_loss = static_cast<int>(fraction_loss);
++  smooth_loss = SharedList::smooth_deal(smooth_loss, temp_loss, 0.8);
++  if (last_at_time ==  0 || SharedList::loss_list()->size() < 5 || SharedList::rtt_list()->size() < 5 ||
++      SharedList::bw_list()->size() < 5) {
++      while (SharedList::loss_list()->size() < 5)
++        SharedList::loss_list()->push_back(smooth_loss);
++      while (SharedList::rtt_list()->size() < 5)
++        SharedList::rtt_list()->push_back(smooth_rtt);
++      while (SharedList::bw_list()->size() < 5)
++        SharedList::bw_list()->push_back(smooth_bw);
++      last_at_time = at_time.ms();
++  }
++  if (at_time.ms() - last_at_time > drl_interval / 5) {
++      SharedList::loss_list()->pop_front();
++      SharedList::loss_list()->push_back(smooth_loss);
++      SharedList::rtt_list()->pop_front();
++      SharedList::rtt_list()->push_back(smooth_rtt);
++      SharedList::bw_list()->pop_front();
++      SharedList::bw_list()->push_back(smooth_bw);
++      last_at_time = at_time.ms();
++  }
++  absl::optional<DataRate> drl_ackrate = bandwidth_estimation_->get_ackrate();
++  // get ackrate
++  FILE *p;
++  p=fopen("/home/yec/yec/data/packet loss.txt","a+");
++  if (p == NULL) {
++    printf("cannot open it!");
++  }
++  fprintf(p,"time:%ld ",at_time.ms());
++  fprintf(p,"%s%u\n","packet loss= ", static_cast<int>(fraction_loss));
++  fclose(p);
++  // sender side bandwidth estimation
++  DataRate loss_based_target_rate = DataRate::Zero();
++  auto nowrate = bandwidth_estimation_->target_rate();
++  // 开启开关，开启状态，并且上一次的带宽估计值已经被记录
++  if (mustang_fdt_flag == true && FDT_state == true && mustang_ack_flag== true && ack_state == false) {
++      // diff状态良好，取now 和 last 的较大值
++      loss_based_target_rate = nowrate > last_target_rate ? nowrate: last_target_rate;
++      last_target_rate = loss_based_target_rate;
++  }
++  else if (mustang_fdt_flag== true && FDT_state == true && mustang_ack_flag== true && ack_state == true) {
++      std::cout << "avg ack rate = " << avg_ack_bitrate.bps() << std::endl;
++      // diff状态良好，但是ack状态不好，需要部分下降
++      loss_based_target_rate = nowrate > avg_ack_bitrate? nowrate: avg_ack_bitrate;
++      last_target_rate = loss_based_target_rate;
++  }
++  else if (fix_flag == false) {
++    // 采取GCC行动
++    loss_based_target_rate = nowrate;
++    last_target_rate = loss_based_target_rate;
++  }
++  if (fix_flag == true) {
++      // 开启fix算法，不会下降
++      std::cout << "now rate= " << nowrate.bps() << std::endl;
++      std::cout << "last_target_rate= " << last_target_rate.bps() << std::endl;
++      FILE *p;
++      p=fopen("/home/yec/yec/data/fix.txt","a+");
++      if (p == NULL) {
++        printf("cannot open it!");
++      }
++      fprintf(p,"time:%ld ",at_time.ms());
++      fprintf(p,"%s%ld%s%ld\n","nowrate= ", nowrate.bps(), " last_rate= ", last_target_rate.bps());
++      fclose(p);
++      loss_based_target_rate = nowrate > last_target_rate ? nowrate: last_target_rate;
++      last_target_rate = loss_based_target_rate;
++  }
++  std::cout << "gcc-like cca bitrate = " << loss_based_target_rate.bps() << std::endl;
++  // 开启选项才开始
++  if (smooth_flag)
++  {    
++    if (avg_recorder.size()==0)
++    {
++      avg_recorder.push_back(loss_based_target_rate);
++      recoder_time=at_time;
++    }
++    else if (at_time.ms()-recoder_time.ms()>100)
++    {
++      if (avg_recorder.size()<max_recoder){
++        avg_recorder.push_back(loss_based_target_rate);
++        recoder_time=at_time;
++      }
++      else{
++        // 进行入队的操作
++        avg_recorder.push_back(loss_based_target_rate);
++        // 移除第一个
++        avg_recorder.erase(avg_recorder.begin());
++        recoder_time=at_time;
++      }
++    }
++    // 下降判断
++    if (bw_recorder.size()!=0)
++      onoff=loss_based_target_rate<bw_recorder.back()?true:false;
++    bw_recorder.push_back(loss_based_target_rate);
++    if (bw_recorder.size()>max_recoder)
++      bw_recorder.erase(bw_recorder.begin());
++    // 判断完毕，入队
++    // 计算debt,单位B
++    if (lastcall.ms()!=0 && smooth_state==true)
++    {
++      auto delta_debt=(avgrate.bytes_per_sec()-loss_based_target_rate.bytes_per_sec())*(at_time.ms()-lastcall.ms())/1000;
++      if (realrate>avgrate)
++        debt+=delta_debt*1.1;
++      else
++        debt+=delta_debt;
++    }
++    if (((debt) <=0 && at_time.ms()-last_avg.ms() >= hold_threshold) && smooth_state==true)
++    {
++      //带宽被补偿完毕，图中两个面积相互抵消
++      smooth_state=false;
++      debt=0;
++    }
++    if (onoff){
++      DataRate mymax=bw_recorder.back();
++      DataRate mymin=mymax;
++      for (auto iter=bw_recorder.end()-1;iter!=bw_recorder.end()-11;iter--){
++          mymax=std::max(*iter,mymax);
++          mymin=std::min(*iter,mymin);
++      }
++      if (mymin/mymax < bigdropthreshold)
++        smooth_state=true;
++    }
++    // 进入smooth状态的逻辑-end
++    if (smooth_state)
++    {
++      // 用阈值减去rtt，rtt越大，我们维持的时间应该越短
++      if (at_time.ms()-last_avg.ms() <= hold_threshold-round_trip_time.ms() && last_avg.ms()!=0)
++        loss_based_target_rate=avgrate;
++      else
++      {
++      // 现在开始求平均值
++      // 开始遍历求均值
++      // 定义临时变量以保存
++      avgrate=DataRate::Zero();
++      for (auto it=avg_recorder.begin();it != avg_recorder.end();it++)
++        avgrate+=(*it);      
++      // 更新last使用值、真实值、loss_based_targetrate
++      avgrate=avgrate/avg_recorder.size();
++      realrate=loss_based_target_rate;
++      loss_based_target_rate=avgrate;
++      FILE *p=fopen("/home/yec/yec/data/avg.txt","a+");
++      if (p==NULL)
++        printf("cannot open it!");
++      fprintf(p,"time:%ld ",at_time.ms());
++      fprintf(p,"%s%ld ","avg = ",avgrate.bps());
++      fprintf(p,"%s%ld ","real = ",realrate.bps());
++      fprintf(p,"%s%f ","debt = ",debt);
++      fprintf(p,"\n");
++      fclose(p);
++      // 更新last_avg
++      last_avg=at_time;
++      }
++    }
++    // 更新lastcall
++    lastcall=at_time;
++  }
++
++  if (hughes_flag == true) {
++    auto comma_pos = SharedList::dec_str()->find(',');
++    int res = std::stoi(SharedList::dec_str()->substr(0, comma_pos));
++    int fps = std::stoi(SharedList::dec_str()->substr(comma_pos + 1));
++    loss_based_target_rate = std::max(
++        DataRate::KilobitsPerSec(bitrate_dic[res][fps]), loss_based_target_rate);
++  }
+   DataRate pushback_target_rate = loss_based_target_rate;
+ 
+   BWE_TEST_LOGGING_PLOT(1, "fraction_loss_%", at_time.ms(),
+@@ -628,18 +910,21 @@ void GoogCcNetworkController::MaybeTriggerOnNetworkChanged(
+ 
+   double cwnd_reduce_ratio = 0.0;
+   if (congestion_window_pushback_controller_) {
++    // 更新拥塞控制窗口中的目标码率，同时获取新的pushback码率
+     int64_t pushback_rate =
+         congestion_window_pushback_controller_->UpdateTargetBitrate(
+             loss_based_target_rate.bps());
+     pushback_rate = std::max<int64_t>(bandwidth_estimation_->GetMinBitrate(),
+                                       pushback_rate);
+     pushback_target_rate = DataRate::BitsPerSec(pushback_rate);
++    // 如果rate_control仅仅使用了丢帧码率控制，计算cwnd下降率
+     if (rate_control_settings_.UseCongestionWindowDropFrameOnly()) {
+       cwnd_reduce_ratio = static_cast<double>(loss_based_target_rate.bps() -
+                                               pushback_target_rate.bps()) /
+                           loss_based_target_rate.bps();
+     }
+   }
++  // 保守码率取三个码率的最小值
+   DataRate stable_target_rate =
+       bandwidth_estimation_->GetEstimatedLinkCapacity();
+   if (loss_based_stable_rate_) {
+@@ -659,19 +944,74 @@ void GoogCcNetworkController::MaybeTriggerOnNetworkChanged(
+     last_estimated_round_trip_time_ = round_trip_time;
+     last_stable_target_rate_ = stable_target_rate;
+ 
++    // 更新alr探测
+     alr_detector_->SetEstimatedBitrate(loss_based_target_rate.bps());
+-
++    
++    // 获取到下一次overuse的时间
+     TimeDelta bwe_period = delay_based_bwe_->GetExpectedBwePeriod();
+ 
++
+     TargetTransferRate target_rate_msg;
+     target_rate_msg.at_time = at_time;
++    // 动态调整编码器码率，使用loss_base_rate
+     if (rate_control_settings_.UseCongestionWindowDropFrameOnly()) {
+       target_rate_msg.target_rate = loss_based_target_rate;
+       target_rate_msg.cwnd_reduce_ratio = cwnd_reduce_ratio;
+     } else {
++      // 使用push_back_rate
+       target_rate_msg.target_rate = pushback_target_rate;
+     }
+     target_rate_msg.stable_target_rate = stable_target_rate;
++    
++    // add it for drl
++    if (drl_flag == true) {
++      if (!IsConnected) {
++        int serverPort = 1234;
++        struct sockaddr_in serverAddr;
++        memset(&serverAddr, 0, sizeof(serverAddr));
++        serverAddr.sin_family = AF_INET;
++        inet_pton(AF_INET, "127.0.0.1", &serverAddr.sin_addr);
++        serverAddr.sin_port = htons(serverPort);
++        IsConnected = true;
++        if (connect(clientSocket, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
++            std::cerr << "Failed to connect to server" << std::endl;
++            IsConnected = false;
++            close(clientSocket);
++        }
++      }
++      std::string lossmsg = "l" + std::to_string(static_cast<int>(fraction_loss));
++      if (send(clientSocket, lossmsg.c_str(), lossmsg.length(), 0) == -1) {
++          std::cerr << "Failed to send lossmsg to the server." << std::endl;
++          close(clientSocket);
++      }
++      std::string bitratemsg = "b" + std::to_string(drl_bitrate.kbps());
++      if (send(clientSocket, bitratemsg.c_str(), bitratemsg.length(), 0) == -1) {
++          std::cerr << "Failed to send bitratemsg to the server." << std::endl;
++          close(clientSocket);
++      }
++      std::string rttmsg = "r" + std::to_string(round_trip_time.ms());
++      if (send(clientSocket, rttmsg.c_str(), rttmsg.length(), 0) == -1) {
++          std::cerr << "Failed to send rttmsg to the server." << std::endl;
++          close(clientSocket);
++      }
++      if (drl_ackrate.has_value()) {
++        std::string ackratemsg = "a" + std::to_string((*drl_ackrate).kbps());
++        if (send(clientSocket, ackratemsg.c_str(), ackratemsg.length(), 0) == -1) {
++            std::cerr << "Failed to send ackratemsg to the server." << std::endl;
++            close(clientSocket);
++        }
++      }
++      char buf[1024];
++      memset(buf, 0, sizeof(buf));
++      if (recv(clientSocket, buf, sizeof(buf), 0) == -1) {
++          std::cerr << "Failed to receive data" << std::endl;
++      }
++      drl_decision = std::stod(buf);
++      std::cout << "decision =" << drl_decision << std::endl;
++      target_rate_msg.target_rate = DataRate::KilobitsPerSec(drl_decision);
++      target_rate_msg.stable_target_rate = DataRate::KilobitsPerSec(drl_decision);
++    }
++    // end it for drl
+     target_rate_msg.network_estimate.at_time = at_time;
+     target_rate_msg.network_estimate.round_trip_time = round_trip_time;
+     target_rate_msg.network_estimate.loss_rate_ratio = fraction_loss / 255.0f;
+@@ -679,6 +1019,7 @@ void GoogCcNetworkController::MaybeTriggerOnNetworkChanged(
+ 
+     update->target_rate = target_rate_msg;
+ 
++    // 更新probe_controller
+     auto probes = probe_controller_->SetEstimatedBitrate(
+         loss_based_target_rate.bps(), at_time.ms());
+     update->probe_cluster_configs.insert(update->probe_cluster_configs.end(),
+@@ -697,6 +1038,9 @@ PacerConfig GoogCcNetworkController::GetPacingRates(Timestamp at_time) const {
+   DataRate pacing_rate =
+       std::max(min_total_allocated_bitrate_, last_loss_based_target_rate_) *
+       pacing_factor_;
++  if (drl_flag)
++    pacing_rate = std::max(min_total_allocated_bitrate_, 
++        DataRate::KilobitsPerSec(drl_decision)) * pacing_factor_;
+   DataRate padding_rate =
+       std::min(max_padding_rate_, last_pushback_target_rate_);
+   PacerConfig msg;
+diff --git a/modules/congestion_controller/goog_cc/goog_cc_network_control.h b/modules/congestion_controller/goog_cc/goog_cc_network_control.h
+index 6dd70c8969..ed59cba9b8 100644
+--- a/modules/congestion_controller/goog_cc/goog_cc_network_control.h
++++ b/modules/congestion_controller/goog_cc/goog_cc_network_control.h
+@@ -17,6 +17,15 @@
+ #include <memory>
+ #include <vector>
+ 
++#include <iostream>
++#include <queue>
++#include <unordered_map>
++#include <sys/socket.h>
++#include <netinet/in.h>
++#include <arpa/inet.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++#include <stdio.h>
+ #include "absl/types/optional.h"
+ #include "api/network_state_predictor.h"
+ #include "api/rtc_event_log/rtc_event_log.h"
+@@ -73,6 +82,78 @@ class GoogCcNetworkController : public NetworkControllerInterface {
+ 
+   NetworkControlUpdate GetNetworkState(Timestamp at_time) const;
+ 
++  // used for DRL [start]
++  bool IsConnected = false;
++  int clientSocket = -1;
++  bool drl_flag = false;
++  double drl_decision = 1000.0;
++  // used for DRL [end]
++  // used for Mustang [start]
++  DataRate last_target_rate = DataRate::Zero();
++  void OnDiffFeedbackFlag(DiffUpadte diffmsg) override;
++  // 这个队列的最大大小不能超过4s
++  int max_diff_length = 60;
++  // 一个选项用于开启fix算法
++  bool fix_flag = false;
++  // mustang的两个状态开启的选项
++  bool mustang_fdt_flag = false;
++  bool mustang_ack_flag = false;
++  // FDT状态，默认为false，表示FDT状态不好
++  bool FDT_state = false;
++  // ack状态，默认为ture，表示接收速率状态不好
++  bool ack_state = true;
++  // ack状态参数
++  float ack_sigma = 0.9;
++  // 超过diff_ratio 认为产生拥塞
++  double diff_ratio = 0.1;
++  // 乘性减小后的diff_ratio，增加也用这个办法增加
++  double last_ratio = 0.1;
++  // 三次函数的自变量，用于距离上次乘性减小的时间
++  double diff_counter = 0;
++  // 三次函数的参数
++  double diff_k = 0.05;
++  // 乘性减小的比例
++  double diff_backoff = 0.5;
++  // 记录diff信息的数组
++  std::vector<int32_t> diff_recorder;
++  // 一个选项用于判定是否开启平滑算法
++  bool smooth_flag = false;
++  // 是否需要进入平滑状态
++  bool smooth_state = false;
++  // 一个记录target_rate
++  std::vector<DataRate> bw_recorder;
++  std::vector<DataRate> avg_recorder;
++  // 上次的平均值和真实值，用于计算debt
++  std::vector<DataRate> ack_recoder;
++  // ack bitrate recoder
++  DataRate avgrate = DataRate::Zero();
++  DataRate realrate = DataRate::Zero();
++  // 补偿因子
++  double debt = 0.0;
++  // 带宽下降阈值
++  const double bigdropthreshold=0.5;
++  // 历史带宽存储估计阈值
++  const size_t max_recoder=50;
++  // 带宽维持参数
++  const int hold_threshold=300;
++  bool onoff = false;
++  Timestamp lastcall=Timestamp::Zero();
++  Timestamp last_avg=Timestamp::Zero();
++  Timestamp recoder_time=Timestamp::Zero();
++  // used for Mustang [end]
++  // used for Hughes [start]
++  int last_at_time = 0;
++  int smooth_bw = 0;
++  int smooth_rtt = 0;
++  int smooth_loss = 0;
++  bool hughes_flag = false;
++  std::unordered_map<int, std::unordered_map<int, int>> bitrate_dic = {
++        {720, {{15, 1250}, {20, 1666}, {25, 2100}, {30, 2500} } },
++        {540, {{15, 750}, {20, 1000}, {25, 1250}, {30, 1500} } },
++        {360, {{15, 400}, {20, 533}, {25, 666}, {30, 800} } },
++        {180, {{15, 150}, {20, 200}, {25, 250}, {30, 300} } }
++  };
++  // used for Hughes [end]
+  private:
+   friend class GoogCcStatePrinter;
+   std::vector<ProbeClusterConfig> ResetConstraints(
+diff --git a/modules/congestion_controller/goog_cc/inter_arrival_delta.cc b/modules/congestion_controller/goog_cc/inter_arrival_delta.cc
+index ecd5742272..cb7cef950e 100644
+--- a/modules/congestion_controller/goog_cc/inter_arrival_delta.cc
++++ b/modules/congestion_controller/goog_cc/inter_arrival_delta.cc
+@@ -37,22 +37,29 @@ bool InterArrivalDelta::ComputeDeltas(Timestamp send_time,
+                                       int* packet_size_delta) {
+   bool calculated_deltas = false;
+   if (current_timestamp_group_.IsFirstPacket()) {
++    // 当前包组的第一个包
+     // We don't have enough data to update the filter, so we store it until we
+     // have two frames of data to process.
+     current_timestamp_group_.send_time = send_time;
+     current_timestamp_group_.first_send_time = send_time;
+     current_timestamp_group_.first_arrival = arrival_time;
+   } else if (current_timestamp_group_.first_send_time > send_time) {
++    // 存在乱序，直接丢弃当前的包
+     // Reordered packet.
+     return false;
+   } else if (NewTimestampGroup(arrival_time, send_time)) {
++    // 当前包不属于当前group，需要创建一个新的group
+     // First packet of a later send burst, the previous packets sample is ready.
++    // 存在两个包组（pre，current），就可以计算结果了
+     if (prev_timestamp_group_.complete_time.IsFinite()) {
++      // 包组间的发送时间差，以最后发送时间为准
+       *send_time_delta =
+           current_timestamp_group_.send_time - prev_timestamp_group_.send_time;
++      // 包组间的接收时间差，以最后接收时间为准
+       *arrival_time_delta = current_timestamp_group_.complete_time -
+                             prev_timestamp_group_.complete_time;
+-
++      
++      // 两次系统时间差，如果两个group跨度超过3s，需要重置
+       TimeDelta system_time_delta = current_timestamp_group_.last_system_time -
+                                     prev_timestamp_group_.last_system_time;
+ 
+@@ -65,6 +72,7 @@ bool InterArrivalDelta::ComputeDeltas(Timestamp send_time,
+         Reset();
+         return false;
+       }
++      // 如果系统时间存在乱序，需要重置（基本发生）
+       if (*arrival_time_delta < TimeDelta::Zero()) {
+         // The group of packets has been reordered since receiving its local
+         // arrival timestamp.
+@@ -80,10 +88,12 @@ bool InterArrivalDelta::ComputeDeltas(Timestamp send_time,
+       } else {
+         num_consecutive_reordered_packets_ = 0;
+       }
++      // 两个包组的字节数之差
+       *packet_size_delta = static_cast<int>(current_timestamp_group_.size) -
+                            static_cast<int>(prev_timestamp_group_.size);
+       calculated_deltas = true;
+     }
++    // 更新两个group
+     prev_timestamp_group_ = current_timestamp_group_;
+     // The new timestamp is now the current frame.
+     current_timestamp_group_.first_send_time = send_time;
+@@ -91,9 +101,11 @@ bool InterArrivalDelta::ComputeDeltas(Timestamp send_time,
+     current_timestamp_group_.first_arrival = arrival_time;
+     current_timestamp_group_.size = 0;
+   } else {
++     // 还是老的分组，更新发送时间
+     current_timestamp_group_.send_time =
+         std::max(current_timestamp_group_.send_time, send_time);
+   }
++  // 更新分组
+   // Accumulate the frame size.
+   current_timestamp_group_.size += packet_size;
+   current_timestamp_group_.complete_time = arrival_time;
+diff --git a/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.cc b/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.cc
+index 5bb145cf20..c7ee689bca 100644
+--- a/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.cc
++++ b/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.cc
+@@ -464,6 +464,7 @@ void SendSideBandwidthEstimation::UpdateEstimate(Timestamp at_time) {
+ 
+   // We trust the REMB and/or delay-based estimate during the first 2 seconds if
+   // we haven't had any packet loss reported, to allow startup bitrate probing.
++  // 如果没有报告丢包，相信前两秒的REMB和基于delay的估计，以运行探测
+   if (last_fraction_loss_ == 0 && IsInStartPhase(at_time)) {
+     DataRate new_bitrate = current_target_;
+     // TODO(srte): We should not allow the new_bitrate to be larger than the
+@@ -508,9 +509,23 @@ void SendSideBandwidthEstimation::UpdateEstimate(Timestamp at_time) {
+   }
+ 
+   if (LossBasedBandwidthEstimatorV2ReadyForUse()) {
++    RTC_LOG(LS_INFO) << "RTC is using LossBasedBWEV2";
++    // 获取丢包率
++    uint8_t fraction_loss = this->fraction_loss();
++    float loss_rate = static_cast<float>(fraction_loss) / 255.0;
++    // 获取RTT
++    TimeDelta round_trip_time = this->round_trip_time();
++    float rtt_ms = static_cast<float>(round_trip_time.ms());
+     DataRate new_bitrate =
+         loss_based_bandwidth_estimator_v2_.GetBandwidthEstimate();
+-    new_bitrate = std::min(new_bitrate, delay_based_limit_);
++    // add gcc-beta here
++    // 计算P
++    auto p_current = B_phi - rtt_ms - K_phi*loss_rate;
++    // 没开启gcc-beta算法 or 丢包率大于5% or P <= 0
++    if (gcc_beta_flag == false || loss_rate > 0.05 || p_current <= 0) {
++      new_bitrate = std::min(new_bitrate, delay_based_limit_);
++    }
++    // end gcc-beta here
+     UpdateTargetBitrate(new_bitrate, at_time);
+     return;
+   }
+diff --git a/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.h b/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.h
+index f31f30f70d..ba42a3bc56 100644
+--- a/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.h
++++ b/modules/congestion_controller/goog_cc/send_side_bandwidth_estimation.h
+@@ -76,6 +76,13 @@ class RttBasedBackoff {
+ 
+ class SendSideBandwidthEstimation {
+  public:
++  // used for gcc-beta[ICC 2019] [start]
++  bool gcc_beta_flag = false;
++  // 1200 60
++  // 1000 80
++  float K_phi = 1000.0;
++  float B_phi = 80.0;
++  // used for gcc-beta[ICC 2019] [end]
+   SendSideBandwidthEstimation() = delete;
+   SendSideBandwidthEstimation(const WebRtcKeyValueConfig* key_value_config,
+                               RtcEventLog* event_log);
+@@ -86,7 +93,8 @@ class SendSideBandwidthEstimation {
+   DataRate target_rate() const;
+   uint8_t fraction_loss() const { return last_fraction_loss_; }
+   TimeDelta round_trip_time() const { return last_round_trip_time_; }
+-
++  
++  absl::optional<DataRate> get_ackrate() const {return acknowledged_rate_;}
+   DataRate GetEstimatedLinkCapacity() const;
+   // Call periodically to update estimate.
+   void UpdateEstimate(Timestamp at_time);
+diff --git a/modules/congestion_controller/goog_cc/trendline_estimator.cc b/modules/congestion_controller/goog_cc/trendline_estimator.cc
+index 7fdf66c518..7dbb927007 100644
+--- a/modules/congestion_controller/goog_cc/trendline_estimator.cc
++++ b/modules/congestion_controller/goog_cc/trendline_estimator.cc
+@@ -87,10 +87,12 @@ absl::optional<double> ComputeSlopeCap(
+   RTC_DCHECK(settings.beginning_packets + settings.end_packets <=
+              packets.size());
+   TrendlineEstimator::PacketTiming early = packets[0];
++  // 开始的7个包中最，累计delay最小的包
+   for (size_t i = 1; i < settings.beginning_packets; ++i) {
+     if (packets[i].raw_delay_ms < early.raw_delay_ms)
+       early = packets[i];
+   }
++  // 最后7个包中，累计delay最小的包
+   size_t late_start = packets.size() - settings.end_packets;
+   TrendlineEstimator::PacketTiming late = packets[late_start];
+   for (size_t i = late_start + 1; i < packets.size(); ++i) {
+@@ -100,6 +102,9 @@ absl::optional<double> ComputeSlopeCap(
+   if (late.arrival_time_ms - early.arrival_time_ms < 1) {
+     return absl::nullopt;
+   }
++  // 根据上面计算得到的early和late，计算得到一个斜率，可以认为是一个最大斜率
++  // 我们使用最小二乘法回归的结果不能超过这个范围，这算是一个保护。
++  // 增加了一个cap_uncertainty，因为估计结果存在误差。
+   return (late.raw_delay_ms - early.raw_delay_ms) /
+              (late.arrival_time_ms - early.arrival_time_ms) +
+          settings.cap_uncertainty;
+@@ -196,6 +201,7 @@ void TrendlineEstimator::UpdateTrendline(double recv_delta_ms,
+                                          int64_t send_time_ms,
+                                          int64_t arrival_time_ms,
+                                          size_t packet_size) {
++  // 接收时间差 - 发送时间差 反映了网络队列引入的传输延迟（propagation delay）
+   const double delta_ms = recv_delta_ms - send_delta_ms;
+   ++num_of_deltas_;
+   num_of_deltas_ = std::min(num_of_deltas_, kDeltaCounterMax);
+@@ -203,6 +209,8 @@ void TrendlineEstimator::UpdateTrendline(double recv_delta_ms,
+     first_arrival_time_ms_ = arrival_time_ms;
+ 
+   // Exponential backoff filter.
++  // 指数滤波，得到一个更平滑的smoothed_delay_
++  // 滤波参数的更新，见后面部分介绍
+   accumulated_delay_ += delta_ms;
+   BWE_TEST_LOGGING_PLOT(1, "accumulated_delay_ms", arrival_time_ms,
+                         accumulated_delay_);
+@@ -212,6 +220,8 @@ void TrendlineEstimator::UpdateTrendline(double recv_delta_ms,
+                         smoothed_delay_);
+ 
+   // Maintain packet window
++  // 维护包组历史信息，这里可以对历史信息做一下排序
++  // 维护历史信息的原因在于后面要做最小二乘法拟合趋势
+   delay_hist_.emplace_back(
+       static_cast<double>(arrival_time_ms - first_arrival_time_ms_),
+       smoothed_delay_, accumulated_delay_);
+@@ -223,10 +233,13 @@ void TrendlineEstimator::UpdateTrendline(double recv_delta_ms,
+       std::swap(delay_hist_[i], delay_hist_[i - 1]);
+     }
+   }
++  // 历史信息保存个数有限，默认20个，拟合的窗口时长选择也比较重要
+   if (delay_hist_.size() > settings_.window_size)
+     delay_hist_.pop_front();
+ 
+   // Simple linear regression.
++  // 调用LinearFitSlope完成最小二乘法线性回归
++  // 这里只需要获取斜率(slop)k，如果k > 0，则说明队列延迟增加，很可能处于overuse状态
+   double trend = prev_trend_;
+   if (delay_hist_.size() == settings_.window_size) {
+     // Update trend_ if it is possible to fit a line to the data. The delay
+@@ -235,6 +248,7 @@ void TrendlineEstimator::UpdateTrendline(double recv_delta_ms,
+     //   trend == 0    ->  the delay does not change
+     //   trend < 0     ->  the delay decreases, queues are being emptied
+     trend = LinearFitSlope(delay_hist_).value_or(trend);
++    // 对于K > 0情况，需要限制k的上限：
+     if (settings_.enable_cap) {
+       absl::optional<double> cap = ComputeSlopeCap(delay_hist_, settings_);
+       // We only use the cap to filter out overuse detections, not
+@@ -245,7 +259,8 @@ void TrendlineEstimator::UpdateTrendline(double recv_delta_ms,
+     }
+   }
+   BWE_TEST_LOGGING_PLOT(1, "trendline_slope", arrival_time_ms, trend);
+-
++  
++  // 根据smoothdelay趋势(trend)和其他参数，检测当前状态
+   Detect(trend, send_delta_ms, arrival_time_ms);
+ }
+ 
+@@ -270,26 +285,33 @@ BandwidthUsage TrendlineEstimator::State() const {
+ }
+ 
+ void TrendlineEstimator::Detect(double trend, double ts_delta, int64_t now_ms) {
++  // 只输入两个样本，样本太少，默认normal状态
+   if (num_of_deltas_ < 2) {
+     hypothesis_ = BandwidthUsage::kBwNormal;
+     return;
+   }
++  // 原始的trend太小，区分度不高，做一个增益计算
+   const double modified_trend =
+       std::min(num_of_deltas_, kMinNumDeltas) * trend * threshold_gain_;
+   prev_modified_trend_ = modified_trend;
+   BWE_TEST_LOGGING_PLOT(1, "T", now_ms, modified_trend);
+   BWE_TEST_LOGGING_PLOT(1, "threshold", now_ms, threshold_);
++  // 趋势显著增加，overuse！
+   if (modified_trend > threshold_) {
++    // overuse时间累计，overuse count增加
+     if (time_over_using_ == -1) {
+       // Initialize the timer. Assume that we've been
+       // over-using half of the time since the previous
+       // sample.
++      // 第一次采用发送时间的一般作为overuse时间
+       time_over_using_ = ts_delta / 2;
+     } else {
+       // Increment timer
+       time_over_using_ += ts_delta;
+     }
+     overuse_counter_++;
++    
++    // overuse超过一定时间才会真正进入overuse状态，阈值初始化默认10ms，后续会动态调整
+     if (time_over_using_ > overusing_time_threshold_ && overuse_counter_ > 1) {
+       if (trend >= prev_trend_) {
+         time_over_using_ = 0;
+@@ -297,16 +319,21 @@ void TrendlineEstimator::Detect(double trend, double ts_delta, int64_t now_ms) {
+         hypothesis_ = BandwidthUsage::kBwOverusing;
+       }
+     }
+-  } else if (modified_trend < -threshold_) {
++  }
++  // 趋势显著降低，直接置为underuse，不需要观察 
++  else if (modified_trend < -threshold_) {
+     time_over_using_ = -1;
+     overuse_counter_ = 0;
+     hypothesis_ = BandwidthUsage::kBwUnderusing;
+-  } else {
++  }
++  // 否则是normal状态 
++  else {
+     time_over_using_ = -1;
+     overuse_counter_ = 0;
+     hypothesis_ = BandwidthUsage::kBwNormal;
+   }
+   prev_trend_ = trend;
++  // overuse、underuse阈值的更新
+   UpdateThreshold(modified_trend, now_ms);
+ }
+ 
+@@ -315,17 +342,24 @@ void TrendlineEstimator::UpdateThreshold(double modified_trend,
+   if (last_update_ms_ == -1)
+     last_update_ms_ = now_ms;
+ 
++  // kMaxAdaptOffsetMs: 15ms
++  // trend存在较大变化，这个时候不需要调整
+   if (fabs(modified_trend) > threshold_ + kMaxAdaptOffsetMs) {
+     // Avoid adapting the threshold to big latency spikes, caused e.g.,
+     // by a sudden capacity drop.
+     last_update_ms_ = now_ms;
+     return;
+   }
+-
++  
++  // 阈值上调和下调快慢不一样，上调默认为0.0087，下调默认为0.039
++  // 对于overuse的检测我们需要更晋升
+   const double k = fabs(modified_trend) < threshold_ ? k_down_ : k_up_;
++  
++  // 单位时间内调整比例为k
+   const int64_t kMaxTimeDeltaMs = 100;
+   int64_t time_delta_ms = std::min(now_ms - last_update_ms_, kMaxTimeDeltaMs);
+   threshold_ += k * (fabs(modified_trend) - threshold_) * time_delta_ms;
++  // 阈值限制在6~600之间
+   threshold_ = rtc::SafeClamp(threshold_, 6.f, 600.f);
+   last_update_ms_ = now_ms;
+ }
+diff --git a/modules/congestion_controller/pcc/BUILD.gn b/modules/congestion_controller/pcc/BUILD.gn
+index 38a3b8ad7c..9e16ba1a7a 100644
+--- a/modules/congestion_controller/pcc/BUILD.gn
++++ b/modules/congestion_controller/pcc/BUILD.gn
+@@ -16,6 +16,7 @@ rtc_library("pcc") {
+   deps = [
+     ":pcc_controller",
+     "../../../api/transport:network_control",
++    "../../../api:network_state_predictor_api",
+     "../../../api/units:time_delta",
+     "../../../rtc_base:rtc_base_approved",
+   ]
+@@ -29,8 +30,11 @@ rtc_library("pcc_controller") {
+   deps = [
+     ":bitrate_controller",
+     ":monitor_interval",
++    "../goog_cc:estimators",
+     ":rtt_tracker",
+     "../../../api/transport:network_control",
++    "../../../api/transport:webrtc_key_value_config",
++    "../../../api/transport:field_trial_based_config",
+     "../../../api/units:data_rate",
+     "../../../api/units:data_size",
+     "../../../api/units:time_delta",
+diff --git a/modules/congestion_controller/pcc/pcc_factory.cc b/modules/congestion_controller/pcc/pcc_factory.cc
+index c35c6e8ab2..500dc23a7a 100644
+--- a/modules/congestion_controller/pcc/pcc_factory.cc
++++ b/modules/congestion_controller/pcc/pcc_factory.cc
+@@ -11,7 +11,7 @@
+ #include "modules/congestion_controller/pcc/pcc_factory.h"
+ 
+ #include <memory>
+-
++#include <iostream>
+ #include "modules/congestion_controller/pcc/pcc_network_controller.h"
+ 
+ namespace webrtc {
+@@ -20,6 +20,7 @@ PccNetworkControllerFactory::PccNetworkControllerFactory() {}
+ 
+ std::unique_ptr<NetworkControllerInterface> PccNetworkControllerFactory::Create(
+     NetworkControllerConfig config) {
++  std::cout << "mustang modify pcc cc " << std::endl;
+   return std::make_unique<pcc::PccNetworkController>(config);
+ }
+ 
+diff --git a/modules/congestion_controller/pcc/pcc_factory.h b/modules/congestion_controller/pcc/pcc_factory.h
+index bb70d7a499..29d64028e2 100644
+--- a/modules/congestion_controller/pcc/pcc_factory.h
++++ b/modules/congestion_controller/pcc/pcc_factory.h
+@@ -14,6 +14,7 @@
+ #include <memory>
+ 
+ #include "api/transport/network_control.h"
++#include "api/network_state_predictor.h"
+ #include "api/units/time_delta.h"
+ 
+ namespace webrtc {
+@@ -21,6 +22,8 @@ namespace webrtc {
+ class PccNetworkControllerFactory : public NetworkControllerFactoryInterface {
+  public:
+   PccNetworkControllerFactory();
++  explicit PccNetworkControllerFactory(
++      NetworkStatePredictorFactoryInterface* network_state_predictor_factory) {}
+   std::unique_ptr<NetworkControllerInterface> Create(
+       NetworkControllerConfig config) override;
+   TimeDelta GetProcessInterval() const override;
+diff --git a/modules/congestion_controller/pcc/pcc_network_controller.cc b/modules/congestion_controller/pcc/pcc_network_controller.cc
+index 8653470955..6333555bda 100644
+--- a/modules/congestion_controller/pcc/pcc_network_controller.cc
++++ b/modules/congestion_controller/pcc/pcc_network_controller.cc
+@@ -11,7 +11,9 @@
+ #include "modules/congestion_controller/pcc/pcc_network_controller.h"
+ 
+ #include <algorithm>
+-
++#include <iostream>
++#include <fstream>
++#include <random>
+ #include "absl/types/optional.h"
+ #include "api/units/data_size.h"
+ #include "rtc_base/checks.h"
+@@ -19,6 +21,11 @@
+ namespace webrtc {
+ namespace pcc {
+ namespace {
++// add it
++constexpr int kLimitNumPackets = 20;
++constexpr int64_t kMaxBandwidthKbps = 4000;
++int64_t kMinBandwidthKbps = 800;
++// end it
+ constexpr int64_t kInitialRttMs = 200;
+ constexpr int64_t kInitialBandwidthKbps = 300;
+ constexpr double kMonitorIntervalDurationRatio = 1;
+@@ -52,7 +59,14 @@ const uint64_t kRandomSeed = 100;
+ }  // namespace
+ 
+ PccNetworkController::PccNetworkController(NetworkControllerConfig config)
+-    : start_time_(Timestamp::PlusInfinity()),
++    : last_loss_feedback_(Timestamp::MinusInfinity()),
++      first_report_time_(Timestamp::MinusInfinity()),
++      expected_packets_since_last_loss_update_(0),
++      lost_packets_since_last_loss_update_(0),
++      has_decreased_since_last_fraction_loss_(false),
++      last_fraction_loss_(0),
++      last_loss_packet_report_(Timestamp::MinusInfinity()),
++      start_time_(Timestamp::PlusInfinity()),
+       last_sent_packet_time_(Timestamp::PlusInfinity()),
+       smoothed_packets_sending_interval_(TimeDelta::Zero()),
+       mode_(Mode::kStartup),
+@@ -77,10 +91,20 @@ PccNetworkController::PccNetworkController(NetworkControllerConfig config)
+                           kDelayGradientNegativeBound),
+       monitor_intervals_duration_(TimeDelta::Zero()),
+       complete_feedback_monitor_interval_number_(0),
+-      random_generator_(kRandomSeed) {
++      random_generator_(kRandomSeed),
++      key_value_config_(config.key_value_config ? config.key_value_config
++                                                : &trial_based_config_),
++      acknowledged_bitrate_estimator_(
++          AcknowledgedBitrateEstimatorInterface::Create(key_value_config_)) {
++  std::cout << "pcc start ! " << std::endl; 
+   if (config.constraints.starting_rate) {
+     default_bandwidth_ = *config.constraints.starting_rate;
+     bandwidth_estimate_ = default_bandwidth_;
++    bandwidth_estimate_ = 
++        std::min<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMaxBandwidthKbps));
++    // kMinBandwidthKbps = (rand()%(1500-800+1))+800;
++    bandwidth_estimate_ = 
++        std::max<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMinBandwidthKbps));
+   }
+ }
+ 
+@@ -123,9 +147,25 @@ NetworkControlUpdate PccNetworkController::CreateRateUpdate(
+   return update;
+ }
+ 
++// mustang add it
++void PccNetworkController::OnDiffFeedbackFlag(DiffUpadte diffmsg){
++  std::ofstream outfile;
++  if (diff_flag == 0) {
++    outfile.open("/home/yec/yec/data/diff.txt", std::ios::trunc);
++    diff_flag = 1;
++  }
++  else {
++    outfile.open("/home/yec/yec/data/diff.txt", std::ios::app);
++  }
++  outfile << "time:" << diffmsg.diff_time.ms() << " ";
++  outfile << "diff= " << diffmsg.diff << std::endl;
++  outfile.close();
++}
++// mustang end it
+ NetworkControlUpdate PccNetworkController::OnSentPacket(SentPacket msg) {
+   // Start new monitor interval if previous has finished.
+   // Monitor interval is initialized in OnProcessInterval function.
++  // std::cout << "pcc OnSentPacket" << std::endl;
+   if (start_time_.IsInfinite()) {
+     start_time_ = msg.send_time;
+     monitor_intervals_duration_ = kStartupDuration;
+@@ -162,6 +202,11 @@ NetworkControlUpdate PccNetworkController::OnSentPacket(SentPacket msg) {
+       receiving_rate = received_size / sending_time;
+     bandwidth_estimate_ =
+         std::min<DataRate>(bandwidth_estimate_ * 0.5, receiving_rate);
++    bandwidth_estimate_ = 
++        std::min<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMaxBandwidthKbps));
++    // kMinBandwidthKbps = (rand()%(1500-800+1))+800;
++    bandwidth_estimate_ = 
++        std::max<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMinBandwidthKbps));
+     if (mode_ == Mode::kSlowStart)
+       mode_ = Mode::kOnlineLearning;
+   }
+@@ -176,8 +221,10 @@ NetworkControlUpdate PccNetworkController::OnSentPacket(SentPacket msg) {
+       sending_time = last_received_packets_.back().receive_time -
+                      last_received_packets_.front().receive_time;
+     DataRate receiving_rate = bandwidth_estimate_;
+-    if (sending_time > TimeDelta::Zero())
++    if (sending_time > TimeDelta::Zero()) {
+       receiving_rate = received_size / sending_time;
++      // get receiving_rate
++    }
+     bandwidth_estimate_ = receiving_rate;
+     monitor_intervals_.clear();
+     mode_ = Mode::kSlowStart;
+@@ -186,6 +233,11 @@ NetworkControlUpdate PccNetworkController::OnSentPacket(SentPacket msg) {
+     monitor_intervals_.emplace_back(bandwidth_estimate_, msg.send_time,
+                                     monitor_intervals_duration_);
+     bandwidth_estimate_ = bandwidth_estimate_ * (1 / kSlowStartModeIncrease);
++    bandwidth_estimate_ = 
++        std::min<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMaxBandwidthKbps));
++    // kMinBandwidthKbps = (rand()%(1500-800+1))+800;
++    bandwidth_estimate_ = 
++        std::max<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMinBandwidthKbps));
+     complete_feedback_monitor_interval_number_ = 0;
+     return CreateRateUpdate(msg.send_time);
+   }
+@@ -263,6 +315,24 @@ bool PccNetworkController::IsFeedbackCollectionDone() const {
+ 
+ NetworkControlUpdate PccNetworkController::OnTransportPacketsFeedback(
+     TransportPacketsFeedback msg) {
++  acknowledged_bitrate_estimator_->IncomingPacketFeedbackVector(
++      msg.SortedByReceiveTime());
++  auto acknowledged_bitrate = acknowledged_bitrate_estimator_->bitrate();
++  // 打印接收速率
++  std::ofstream outfile;
++  if (recv_flag == 0) {
++    outfile.open("/home/yec/yec/data/receive rate.txt", std::ios::trunc);
++    recv_flag = 1;
++  }
++  else {
++    outfile.open("/home/yec/yec/data/receive rate.txt", std::ios::app);
++  }
++  if (acknowledged_bitrate.has_value()) {
++    auto current_ts = msg.feedback_time.ms();
++    outfile << "time:" << current_ts << " ";
++    outfile << "receive rate= " << acknowledged_bitrate.value().bps() << std::endl;
++  }
++  outfile.close();
+   if (msg.packet_feedbacks.empty())
+     return NetworkControlUpdate();
+   // Save packets to last_received_packets_ array.
+@@ -328,6 +398,11 @@ void PccNetworkController::UpdateSendingRateAndMode() {
+         bitrate_controller_
+             .ComputeRateUpdateForSlowStartMode(monitor_intervals_[0])
+             .value_or(bandwidth_estimate_);
++    bandwidth_estimate_ = 
++        std::min<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMaxBandwidthKbps));
++    // kMinBandwidthKbps = (rand()%(1500-800+1))+800;
++    bandwidth_estimate_ = 
++        std::max<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMinBandwidthKbps));
+     if (bandwidth_estimate_ <= old_bandwidth_estimate)
+       mode_ = Mode::kOnlineLearning;
+   } else {
+@@ -335,6 +410,11 @@ void PccNetworkController::UpdateSendingRateAndMode() {
+     bandwidth_estimate_ =
+         bitrate_controller_.ComputeRateUpdateForOnlineLearningMode(
+             monitor_intervals_, bandwidth_estimate_);
++    bandwidth_estimate_ = 
++        std::min<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMaxBandwidthKbps));
++    // kMinBandwidthKbps = (rand()%(1500-800+1))+800;
++    bandwidth_estimate_ = 
++        std::max<DataRate>(bandwidth_estimate_, DataRate::KilobitsPerSec(kMinBandwidthKbps));
+   }
+ }
+ 
+@@ -345,6 +425,8 @@ NetworkControlUpdate PccNetworkController::OnNetworkAvailability(
+ 
+ NetworkControlUpdate PccNetworkController::OnNetworkRouteChange(
+     NetworkRouteChange msg) {
++  acknowledged_bitrate_estimator_ =
++      AcknowledgedBitrateEstimatorInterface::Create(key_value_config_);
+   return NetworkControlUpdate();
+ }
+ 
+@@ -369,9 +451,59 @@ NetworkControlUpdate PccNetworkController::OnRoundTripTimeUpdate(
+ }
+ 
+ NetworkControlUpdate PccNetworkController::OnTransportLossReport(
+-    TransportLossReport) {
++    TransportLossReport msg) {
++  // mustang start it
++  // 统计丢包率
++  int64_t total_packets_delta =
++      msg.packets_received_delta + msg.packets_lost_delta;
++  UpdatePacketsLost(
++      msg.packets_lost_delta, total_packets_delta, msg.receive_time);
++  // mustang end it
+   return NetworkControlUpdate();
+ }
++void PccNetworkController::UpdatePacketsLost(
++  int64_t packets_lost, int64_t number_of_packets, Timestamp at_time) {
++  // update packet loss
++  last_loss_feedback_ = at_time;
++  if (first_report_time_.IsInfinite())
++    first_report_time_ = at_time;
++
++  // Check sequence number diff and weight loss report
++  if (number_of_packets > 0) {
++    int64_t expected =
++        expected_packets_since_last_loss_update_ + number_of_packets;
++
++    // Don't generate a loss rate until it can be based on enough packets.
++    if (expected < kLimitNumPackets) {
++      // Accumulate reports.
++      expected_packets_since_last_loss_update_ = expected;
++      lost_packets_since_last_loss_update_ += packets_lost;
++      return;
++    }
++
++    has_decreased_since_last_fraction_loss_ = false;
++    int64_t lost_q8 = (lost_packets_since_last_loss_update_ + packets_lost)
++                      << 8;
++    last_fraction_loss_ = std::min<int>(lost_q8 / expected, 255);
++    // get fraction_loss here for pcc
++    std::ofstream outfile;
++    if (loss_flag == 0) {
++      outfile.open("/home/yec/yec/data/packet loss.txt", std::ios::trunc);
++      loss_flag = 1;
++    }
++    else {
++      outfile.open("/home/yec/yec/data/packet loss.txt", std::ios::app);
++    }
++    auto current_ts = at_time.ms();
++    auto current_loss = static_cast<int>(last_fraction_loss_);
++    outfile << "time:" << current_ts << " ";
++    outfile << "packet loss= " << current_loss << std::endl;
++    outfile.close();
++    // Reset accumulators.
++    lost_packets_since_last_loss_update_ = 0;
++    expected_packets_since_last_loss_update_ = 0;
++  }
++}
+ 
+ NetworkControlUpdate PccNetworkController::OnStreamsConfig(StreamsConfig msg) {
+   return NetworkControlUpdate();
+diff --git a/modules/congestion_controller/pcc/pcc_network_controller.h b/modules/congestion_controller/pcc/pcc_network_controller.h
+index e5f65dd7d9..2780a4dbc3 100644
+--- a/modules/congestion_controller/pcc/pcc_network_controller.h
++++ b/modules/congestion_controller/pcc/pcc_network_controller.h
+@@ -19,14 +19,20 @@
+ 
+ #include "api/transport/network_control.h"
+ #include "api/transport/network_types.h"
++#include "api/transport/webrtc_key_value_config.h"
++#include "api/transport/field_trial_based_config.h"
+ #include "api/units/data_rate.h"
+ #include "api/units/time_delta.h"
+ #include "api/units/timestamp.h"
++
++
+ #include "modules/congestion_controller/pcc/bitrate_controller.h"
+ #include "modules/congestion_controller/pcc/monitor_interval.h"
+ #include "modules/congestion_controller/pcc/rtt_tracker.h"
+ #include "rtc_base/random.h"
+ 
++#include "modules/congestion_controller/goog_cc/acknowledged_bitrate_estimator_interface.h"
++
+ namespace webrtc {
+ namespace pcc {
+ 
+@@ -62,7 +68,23 @@ class PccNetworkController : public NetworkControllerInterface {
+ 
+   explicit PccNetworkController(NetworkControllerConfig config);
+   ~PccNetworkController() override;
+-
++  
++  // mustang add
++  void UpdatePacketsLost(int64_t packets_lost, int64_t number_of_packets, Timestamp at_time);
++  void OnDiffFeedbackFlag(DiffUpadte diffmsg) override;
++  uint8_t fraction_loss;
++  Timestamp last_loss_feedback_;
++  Timestamp first_report_time_;
++  int expected_packets_since_last_loss_update_;
++  int lost_packets_since_last_loss_update_;
++  bool has_decreased_since_last_fraction_loss_;
++  uint8_t last_fraction_loss_;
++  Timestamp last_loss_packet_report_;
++  int loss_flag = 0;
++  int diff_flag = 0;
++  int recv_flag = 0;
++  std::vector<int32_t> diff_recorder;
++  // mustang end it
+   // NetworkControllerInterface
+   NetworkControlUpdate OnNetworkAvailability(NetworkAvailability msg) override;
+   NetworkControlUpdate OnNetworkRouteChange(NetworkRouteChange msg) override;
+@@ -117,6 +139,10 @@ class PccNetworkController : public NetworkControllerInterface {
+ 
+   webrtc::Random random_generator_;
+   std::deque<PacketResult> last_received_packets_;
++  const FieldTrialBasedConfig trial_based_config_;
++  const WebRtcKeyValueConfig* const key_value_config_;
++  std::unique_ptr<AcknowledgedBitrateEstimatorInterface>
++      acknowledged_bitrate_estimator_;
+ };
+ 
+ }  // namespace pcc
+diff --git a/modules/congestion_controller/pcc/rtt_tracker.cc b/modules/congestion_controller/pcc/rtt_tracker.cc
+index af9dc8f11b..a6c6393507 100644
+--- a/modules/congestion_controller/pcc/rtt_tracker.cc
++++ b/modules/congestion_controller/pcc/rtt_tracker.cc
+@@ -9,7 +9,7 @@
+  */
+ 
+ #include "modules/congestion_controller/pcc/rtt_tracker.h"
+-
++#include <fstream>
+ #include <algorithm>
+ 
+ namespace webrtc {
+diff --git a/modules/pacing/bitrate_prober.cc b/modules/pacing/bitrate_prober.cc
+index ed4b7760c7..45afb91208 100644
+--- a/modules/pacing/bitrate_prober.cc
++++ b/modules/pacing/bitrate_prober.cc
+@@ -26,12 +26,14 @@ namespace {
+ // The min probe packet size is scaled with the bitrate we're probing at.
+ // This defines the max min probe packet size, meaning that on high bitrates
+ // we have a min probe packet size of 200 bytes.
++// 最小探测包的大小为200B
+ constexpr DataSize kMinProbePacketSize = DataSize::Bytes(200);
+ 
+ constexpr TimeDelta kProbeClusterTimeout = TimeDelta::Seconds(5);
+ 
+ }  // namespace
+ 
++// 最少发5个包，最小探测间隔15ms，最大探测延迟10ms
+ BitrateProberConfig::BitrateProberConfig(
+     const WebRtcKeyValueConfig* key_value_config)
+     : min_probe_packets_sent("min_probe_packets_sent", 5),
+@@ -83,6 +85,7 @@ void BitrateProber::OnIncomingPacket(DataSize packet_size) {
+   if (probing_state_ == ProbingState::kInactive && !clusters_.empty() &&
+       packet_size >= std::min(RecommendedMinProbeSize(), kMinProbePacketSize)) {
+     // Send next probe right away.
++    // 立马开始下一次探测
+     next_probe_time_ = Timestamp::MinusInfinity();
+     probing_state_ = ProbingState::kActive;
+   }
+@@ -95,6 +98,7 @@ void BitrateProber::CreateProbeCluster(DataRate bitrate,
+   RTC_DCHECK_GT(bitrate, DataRate::Zero());
+ 
+   total_probe_count_++;
++  // 当前时间-探测簇第一个元素的创建时间要大于5ms
+   while (!clusters_.empty() &&
+          now - clusters_.front().created_at > kProbeClusterTimeout) {
+     clusters_.pop();
+@@ -166,6 +170,7 @@ absl::optional<PacedPacketInfo> BitrateProber::CurrentCluster(Timestamp now) {
+ // Probe size is recommended based on the probe bitrate required. We choose
+ // a minimum of twice `kMinProbeDeltaMs` interval to allow scheduling to be
+ // feasible.
++// 探测数据包大小和要探测比特率有关
+ DataSize BitrateProber::RecommendedMinProbeSize() const {
+   if (clusters_.empty()) {
+     return DataSize::Zero();
+@@ -175,18 +180,25 @@ DataSize BitrateProber::RecommendedMinProbeSize() const {
+   return 2 * send_rate * config_.min_probe_delta;
+ }
+ 
++// 发送探测
+ void BitrateProber::ProbeSent(Timestamp now, DataSize size) {
+   RTC_DCHECK(probing_state_ == ProbingState::kActive);
+   RTC_DCHECK(!size.IsZero());
+-
++  
++  // 如果探测簇不为空
+   if (!clusters_.empty()) {
+     ProbeCluster* cluster = &clusters_.front();
++    // 探测簇里没有探测
+     if (cluster->sent_probes == 0) {
+       RTC_DCHECK(cluster->started_at.IsInfinite());
+       cluster->started_at = now;
++      // 现在就开始
+     }
++    // 发送的数据包增加
+     cluster->sent_bytes += size.bytes<int>();
++    // 探测次数增加
+     cluster->sent_probes += 1;
++    // 计算下次探测时间
+     next_probe_time_ = CalculateNextProbeTime(*cluster);
+     if (cluster->sent_bytes >= cluster->pace_info.probe_cluster_min_bytes &&
+         cluster->sent_probes >= cluster->pace_info.probe_cluster_min_probes) {
+@@ -212,6 +224,7 @@ Timestamp BitrateProber::CalculateNextProbeTime(
+ 
+   // Compute the time delta from the cluster start to ensure probe bitrate stays
+   // close to the target bitrate. Result is in milliseconds.
++  // 很简单的计算方式，时间=发送数据量/带宽
+   DataSize sent_bytes = DataSize::Bytes(cluster.sent_bytes);
+   DataRate send_bitrate =
+       DataRate::BitsPerSec(cluster.pace_info.send_bitrate_bps);
+diff --git a/modules/pacing/bitrate_prober.h b/modules/pacing/bitrate_prober.h
+index 3ac431cee3..de6cf7b73a 100644
+--- a/modules/pacing/bitrate_prober.h
++++ b/modules/pacing/bitrate_prober.h
+@@ -89,12 +89,15 @@ class BitrateProber {
+     kDisabled,
+     // Probing is enabled and ready to trigger on the first packet arrival.
+     kInactive,
++    // 探测已经被启用，并且在第一个数据包到达时触发
+     // Probe cluster is filled with the set of data rates to be probed and
+     // probes are being sent.
++    // 正在发送探测包
+     kActive,
+     // Probing is enabled, but currently suspended until an explicit trigger
+     // to start probing again.
+     kSuspended,
++    // 探测功能被开启，但是现在并不处于探测状态
+   };
+ 
+   // A probe cluster consists of a set of probes. Each probe in turn can be
+diff --git a/modules/pacing/interval_budget.cc b/modules/pacing/interval_budget.cc
+index 321ca46be4..81f17a54ac 100644
+--- a/modules/pacing/interval_budget.cc
++++ b/modules/pacing/interval_budget.cc
+@@ -39,9 +39,14 @@ void IntervalBudget::IncreaseBudget(int64_t delta_time_ms) {
+   int64_t bytes = target_rate_kbps_ * delta_time_ms / 8;
+   if (bytes_remaining_ < 0 || can_build_up_underuse_) {
+     // We overused last interval, compensate this interval.
++    // 如果上次发送的过多（bytes_remaining_ < 0），那么本次发送的数据量会变少
+     bytes_remaining_ = std::min(bytes_remaining_ + bytes, max_bytes_in_budget_);
+   } else {
+     // If we underused last interval we can't use it this interval.
++    // 1） 如果上次的budget没有用完（bytes_remaining_ > 0），如果没有设置can_build_up_underuse_
++    // 不会对上次的补偿，直接清空所有预算，开始新的一轮
++    // 2） 如果设置了can_build_up_underuse_标志，那意味着要考虑上次的underuse，
++    // 如果上次没有发送完，则本次需要补偿，见上面if逻辑
+     bytes_remaining_ = std::min(bytes, max_bytes_in_budget_);
+   }
+ }
+diff --git a/modules/pacing/pacing_controller.cc b/modules/pacing/pacing_controller.cc
+index 9215462239..867cb83725 100644
+--- a/modules/pacing/pacing_controller.cc
++++ b/modules/pacing/pacing_controller.cc
+@@ -27,10 +27,12 @@
+ namespace webrtc {
+ namespace {
+ // Time limit in milliseconds between packet bursts.
++// 数据包突发时间限制，暂时理解为两个包组最小间隔为5ms，间隔达到500ms说明拥塞
+ constexpr TimeDelta kDefaultMinPacketLimit = TimeDelta::Millis(5);
+ constexpr TimeDelta kCongestedPacketInterval = TimeDelta::Millis(500);
+ // TODO(sprang): Consider dropping this limit.
+ // The maximum debt level, in terms of time, capped when sending packets.
++// 暂认为就是探测数据包对RTT的影响，不能超过500ms，探测数据包2s之内没收到就不算
+ constexpr TimeDelta kMaxDebtInTime = TimeDelta::Millis(500);
+ constexpr TimeDelta kMaxElapsedTime = TimeDelta::Seconds(2);
+ 
+@@ -41,6 +43,7 @@ constexpr TimeDelta kMaxProcessingInterval = TimeDelta::Millis(30);
+ // Allow probes to be processed slightly ahead of inteded send time. Currently
+ // set to 1ms as this is intended to allow times be rounded down to the nearest
+ // millisecond.
++// 在发送数据之前处理探测
+ constexpr TimeDelta kMaxEarlyProbeProcessing = TimeDelta::Millis(1);
+ 
+ constexpr int kFirstPriority = 0;
+@@ -341,13 +344,17 @@ bool PacingController::ShouldSendKeepalive(Timestamp now) const {
+   return false;
+ }
+ 
++// 确定发送RTP包的时刻
+ Timestamp PacingController::NextSendTime() const {
++  // 获得当前时刻
+   const Timestamp now = CurrentTime();
+ 
++  // 暂停发送数据
+   if (paused_) {
+     return last_send_time_ + kPausedProcessInterval;
+   }
+-
++  
++  // 探测的代码
+   // If probing is active, that always takes priority.
+   if (prober_.is_probing()) {
+     Timestamp probe_time = prober_.NextProbeTime(now);
+@@ -358,6 +365,7 @@ Timestamp PacingController::NextSendTime() const {
+   }
+ 
+   if (mode_ == ProcessMode::kPeriodic) {
++    // 固定模式，每隔 5 ms 可以发送数据包
+     // In periodic non-probing mode, we just have a fixed interval.
+     return last_process_time_ + min_packet_limit_;
+   }
+diff --git a/modules/pacing/round_robin_packet_queue.h b/modules/pacing/round_robin_packet_queue.h
+index dd35b90d93..00131b56e2 100644
+--- a/modules/pacing/round_robin_packet_queue.h
++++ b/modules/pacing/round_robin_packet_queue.h
+@@ -45,15 +45,20 @@ class RoundRobinPacketQueue {
+   std::unique_ptr<RtpPacketToSend> Pop();
+ 
+   bool Empty() const;
++  // 报文总数
+   size_t SizeInPackets() const;
++  // 报文总字节数
+   DataSize Size() const;
+   // If the next packet, that would be returned by Pop() if called
+   // now, is an audio packet this method returns the enqueue time
+   // of that packet. If queue is empty or top packet is not audio,
+   // returns nullopt.
++  // 下一个pop的报文如果是音频包，则返回该包时间戳，非音频包则返回nullopt
+   absl::optional<Timestamp> LeadingAudioPacketEnqueueTime() const;
+ 
++  // 队列中最旧的报文时间戳
+   Timestamp OldestEnqueueTime() const;
++  // 队列中的报文按照当前码率发送出去所用到的时间
+   TimeDelta AverageQueueTime() const;
+   void UpdateQueueTime(Timestamp now);
+   void SetPauseState(bool paused, Timestamp now);
+diff --git a/modules/remote_bitrate_estimator/aimd_rate_control.cc b/modules/remote_bitrate_estimator/aimd_rate_control.cc
+index a3da2b5f2d..97ea02ed54 100644
+--- a/modules/remote_bitrate_estimator/aimd_rate_control.cc
++++ b/modules/remote_bitrate_estimator/aimd_rate_control.cc
+@@ -25,8 +25,9 @@
+ #include "rtc_base/checks.h"
+ #include "rtc_base/experiments/field_trial_parser.h"
+ #include "rtc_base/logging.h"
++#include "rtc_base/sharedlist.h"
+ #include "rtc_base/numerics/safe_minmax.h"
+-
++extern int drl_interval;
+ namespace webrtc {
+ namespace {
+ 
+@@ -278,11 +279,15 @@ void AimdRateControl::ChangeBitrate(const RateControlInput& input,
+   const DataRate troughput_based_limit =
+       1.5 * estimated_throughput + DataRate::KilobitsPerSec(10);
+ 
++  int aimd_state = 0;
++
+   switch (rate_control_state_) {
+     case RateControlState::kRcHold:
++    aimd_state = 2;
+       break;
+ 
+     case RateControlState::kRcIncrease:
++      aimd_state = 3;
+       if (estimated_throughput > link_capacity_.UpperBound())
+         link_capacity_.Reset();
+ 
+@@ -316,6 +321,7 @@ void AimdRateControl::ChangeBitrate(const RateControlInput& input,
+       break;
+ 
+     case RateControlState::kRcDecrease: {
++      aimd_state = 1;
+       DataRate decreased_bitrate = DataRate::PlusInfinity();
+ 
+       // Set bit rate to something slightly lower than the measured throughput
+@@ -364,6 +370,31 @@ void AimdRateControl::ChangeBitrate(const RateControlInput& input,
+       RTC_DCHECK_NOTREACHED();
+   }
+ 
++  // 获取时间
++  int64_t nowtime = at_time.ms();
++  int temp_vb = estimated_throughput.kbps();
++  smooth_vb = SharedList::smooth_deal(smooth_vb, temp_vb, 0.8);
++  // 打开文件
++  FILE *p=fopen("/home/yec/yec/data/receive rate.txt","a+");
++  if (p == NULL) {
++    printf("cannot open it!");
++  }
++  fprintf(p,"time:%ld ",nowtime);
++  fprintf(p,"%s%ld ","receive rate= ", estimated_throughput.bps());
++  fprintf(p,"%s%ld ","limit= ", troughput_based_limit.bps());
++  fprintf(p,"%s%ld ","aimdbitrate= ", new_bitrate.value_or(current_bitrate_).bps());
++  fprintf(p,"%s%d\n","state= ", aimd_state);
++  fclose(p);
++  if (last_at_time ==  0 || SharedList::vb_list()->size() < 5) {
++      while (SharedList::vb_list()->size() < 5)
++        SharedList::vb_list()->push_back(smooth_vb);
++      last_at_time = nowtime;
++  }
++  if (at_time.ms() - last_at_time > drl_interval / 5) {
++      SharedList::vb_list()->pop_front();
++      SharedList::vb_list()->push_back(smooth_vb);
++      last_at_time = nowtime;
++  }
+   current_bitrate_ = ClampBitrate(new_bitrate.value_or(current_bitrate_));
+ }
+ 
+diff --git a/modules/remote_bitrate_estimator/aimd_rate_control.h b/modules/remote_bitrate_estimator/aimd_rate_control.h
+index 3e0d541b60..1a0b6636a2 100644
+--- a/modules/remote_bitrate_estimator/aimd_rate_control.h
++++ b/modules/remote_bitrate_estimator/aimd_rate_control.h
+@@ -63,7 +63,10 @@ class AimdRateControl {
+   double GetNearMaxIncreaseRateBpsPerSecond() const;
+   // Returns the expected time between overuse signals (assuming steady state).
+   TimeDelta GetExpectedBandwidthPeriod() const;
+-
++  // used for Hughes [start]
++  int last_at_time = 0;
++  int smooth_vb = 0;
++  // used for Hughes [end]
+  private:
+   enum class RateControlState { kRcHold, kRcIncrease, kRcDecrease };
+ 
+diff --git a/modules/remote_bitrate_estimator/remote_estimator_proxy.cc b/modules/remote_bitrate_estimator/remote_estimator_proxy.cc
+index 710736876e..4ffd43e79c 100644
+--- a/modules/remote_bitrate_estimator/remote_estimator_proxy.cc
++++ b/modules/remote_bitrate_estimator/remote_estimator_proxy.cc
+@@ -222,16 +222,19 @@ void RemoteEstimatorProxy::SendPeriodicFeedbacks() {
+   }
+ }
+ 
++// 发送feedback包的请求
+ void RemoteEstimatorProxy::SendFeedbackOnRequest(
+     int64_t sequence_number,
+     const FeedbackRequest& feedback_request) {
++  // 不合法的数据
+   if (feedback_request.sequence_count == 0) {
+     return;
+   }
+ 
+   int64_t first_sequence_number =
+       sequence_number - feedback_request.sequence_count + 1;
+-
++  
++  // 构造feedback包
+   auto feedback_packet = MaybeBuildFeedbackPacket(
+       feedback_request.include_timestamps, first_sequence_number,
+       sequence_number + 1, /*is_periodic_update=*/false);
+@@ -273,19 +276,23 @@ RemoteEstimatorProxy::MaybeBuildFeedbackPacket(
+       // Packet not received.
+       continue;
+     }
+-
++    
++    // 构造feedback包
+     if (feedback_packet == nullptr) {
+       feedback_packet =
+           std::make_unique<rtcp::TransportFeedback>(include_timestamps);
+       // TODO(sprang): Measure receive times in microseconds and remove the
+       // conversions below.
++      // 设置rtfpb结构中的SSRC of media source
+       feedback_packet->SetMediaSsrc(media_ssrc_);
+       // Base sequence number is the expected first sequence number. This is
+       // known, but we might not have actually received it, so the base time
+       // shall be the time of the first received packet in the feedback.
++      // 设置rtfb结构中的base sequence number 和 reference time
+       feedback_packet->SetBase(
+           static_cast<uint16_t>(begin_sequence_number_inclusive & 0xFFFF),
+           arrival_time_ms * 1000);
++      // 设置rtfpb结构中的*fb pkt.count
+       feedback_packet->SetFeedbackSequenceNumber(feedback_packet_count_++);
+     }
+ 
+diff --git a/modules/rtp_rtcp/include/rtp_rtcp.h b/modules/rtp_rtcp/include/rtp_rtcp.h
+index 727fc6e649..3f681d22c2 100644
+--- a/modules/rtp_rtcp/include/rtp_rtcp.h
++++ b/modules/rtp_rtcp/include/rtp_rtcp.h
+@@ -36,6 +36,7 @@ class RtpRtcp : public Module, public RtpRtcpInterface {
+   void SendPictureLossIndication() { SendRTCP(kRtcpPli); }
+   // using FIR, https://tools.ietf.org/html/rfc5104#section-4.3.1.2
+   void SendFullIntraRequest() { SendRTCP(kRtcpFir); }
++  void SendDiffFeedback(int32_t diff_info) { SendDIFB(diff_info); }
+ };
+ 
+ }  // namespace webrtc
+diff --git a/modules/rtp_rtcp/include/rtp_rtcp_defines.h b/modules/rtp_rtcp/include/rtp_rtcp_defines.h
+index 45cb659b5f..6f14f9f78f 100644
+--- a/modules/rtp_rtcp/include/rtp_rtcp_defines.h
++++ b/modules/rtp_rtcp/include/rtp_rtcp_defines.h
+@@ -100,7 +100,10 @@ enum RTCPPacketType : uint32_t {
+   kRtcpXrReceiverReferenceTime = 0x40000,
+   kRtcpXrDlrrReportBlock = 0x80000,
+   kRtcpTransportFeedback = 0x100000,
+-  kRtcpXrTargetBitrate = 0x200000
++  kRtcpXrTargetBitrate = 0x200000,
++  // add it
++  kRtcpDfb = 0x1000000
++  // end it
+ };
+ 
+ enum RtxMode {
+@@ -187,6 +190,14 @@ class RtcpIntraFrameObserver {
+   virtual void OnReceivedIntraFrameRequest(uint32_t ssrc) = 0;
+ };
+ 
++// diff观察者
++class RtcpDiffObserver {
++ public:
++  virtual ~RtcpDiffObserver() {}
++
++  virtual void OnReceivedDiffRequest(int32_t diff) = 0;
++};
++
+ // Observer for incoming LossNotification RTCP messages.
+ // See the documentation of LossNotification for details.
+ class RtcpLossNotificationObserver {
+diff --git a/modules/rtp_rtcp/source/rtcp_packet/pli.cc b/modules/rtp_rtcp/source/rtcp_packet/pli.cc
+index 5b41aa5c2c..8228da13b0 100644
+--- a/modules/rtp_rtcp/source/rtcp_packet/pli.cc
++++ b/modules/rtp_rtcp/source/rtcp_packet/pli.cc
+@@ -13,7 +13,7 @@
+ #include "modules/rtp_rtcp/source/rtcp_packet/common_header.h"
+ #include "rtc_base/checks.h"
+ #include "rtc_base/logging.h"
+-
++#include "modules/rtp_rtcp/source/byte_io.h"
+ namespace webrtc {
+ namespace rtcp {
+ constexpr uint8_t Pli::kFeedbackMessageType;
+@@ -75,5 +75,96 @@ bool Pli::Create(uint8_t* packet,
+   return true;
+ }
+ 
++// Diff Information FeedBack
++//
++//     0                   1                   2                   3
++//     0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
++//    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++//    |V=2|P| FMT=15  |   PT=206      |             length            |
++//    +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
++//  0 |                  SSRC of packet sender                        |
++//    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++//  4 |                       Unused = 0                              |
++//    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++//  8 |             Unique identifier 'D' 'I' 'F' 'B'                 |
++//    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++// 12 |                   Diff Information 1                          |
++//    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++//    暂时打算先传一个
++
++
++
++
++Dfb::Dfb():diff(0) {}
++
++Dfb::Dfb(const Dfb& dfb) = default;
++
++Dfb::~Dfb() = default;
++
++// diff feedback
++bool Dfb::Parse(const CommonHeader& packet) {
++  // 检查是否是特定负载的FB信息
++  RTC_DCHECK(packet.type() == kPacketType);
++  // 检查是否是应用层FB信息
++  RTC_DCHECK_EQ(packet.fmt(), Psfb::kAfbMessageType);
++  // payload 长度太短
++  if (packet.payload_size_bytes() < 16) {
++    RTC_LOG(LS_WARNING) << "Payload length " << packet.payload_size_bytes()
++                        << " is too small for Dfb packet.";
++    return false;
++  }
++  // 取包的标识符，判断是否是DIFB
++  const uint8_t* const payload = packet.payload();
++  if (kUniqueIdentifier != ByteReader<uint32_t>::ReadBigEndian(&payload[8])) {
++    return false;
++  }
++  ParseCommonFeedback(payload);
++  // 解析 diff
++  // payload[12]-payload[15] 12 13 14 15
++  diff=0;
++  diff+=((uint32_t)payload[12])<<24;
++  diff+=((uint32_t)payload[13])<<16;
++  diff+=((uint32_t)payload[14])<<8;
++  diff+=(uint32_t)payload[15];
++  return true;
++}
++
++size_t Dfb::BlockLength() const {
++  // 一个32位是标识符，另一个是diff信息
++  return kHeaderLength + kCommonFeedbackLength+2*4;
++}
++bool Dfb::Create(uint8_t* packet,
++                 size_t* index,
++                 size_t max_length,
++                 PacketReadyCallback callback) const {
++  // 越界判断
++  while (*index + BlockLength() > max_length) {
++    if (!OnBufferFull(packet, index, callback))
++      return false;
++  }
++  // 获得最后的位置
++  size_t index_end = *index + BlockLength();
++  // 创建报文的头部，第一行
++  CreateHeader(Psfb::kAfbMessageType, kPacketType, HeaderLength(), packet,
++               index);
++  // media_ssrc unused 设置为0
++  RTC_DCHECK_EQ(0, Psfb::media_ssrc());
++  // 设置sender_ssrc 和 media_ssrc
++  CreateCommonFeedback(packet + *index);
++  // index 移动
++  *index += kCommonFeedbackLength;
++  // 写入 独特的标志符 DIFB
++  ByteWriter<uint32_t>::WriteBigEndian(packet + *index, kUniqueIdentifier);
++  // 移动
++  *index += sizeof(uint32_t);
++  // 32位，记录diff
++  uint32_t diffinfo=diff;
++  // 写入32位
++  ByteWriter<uint32_t>::WriteBigEndian(packet + *index, diffinfo);
++  *index += sizeof(uint32_t);
++  RTC_DCHECK_EQ(index_end, *index);
++  return true;
++}
++
+ }  // namespace rtcp
+ }  // namespace webrtc
+diff --git a/modules/rtp_rtcp/source/rtcp_packet/pli.h b/modules/rtp_rtcp/source/rtcp_packet/pli.h
+index b9b9c45a9c..5d7b8db0d7 100644
+--- a/modules/rtp_rtcp/source/rtcp_packet/pli.h
++++ b/modules/rtp_rtcp/source/rtcp_packet/pli.h
+@@ -34,6 +34,31 @@ class Pli : public Psfb {
+               PacketReadyCallback callback) const override;
+ };
+ 
++// Diff feedback 
++class Dfb : public Psfb {
++ public:
++  Dfb();
++  Dfb(const Dfb&);
++  ~Dfb() override;
++
++  bool Parse(const CommonHeader& packet);
++
++  void Setdiffinfo(int32_t diff) { this->diff = diff; }
++
++  int32_t get_diff() const { return diff; }
++
++  size_t BlockLength() const override;
++
++  bool Create(uint8_t* packet,
++              size_t* index,
++              size_t max_length,
++              PacketReadyCallback callback) const override;
++
++ private:
++  static constexpr uint32_t kUniqueIdentifier = 0x44494642;  // 'D' 'I' 'F' 'B'.
++  int32_t diff;
++};
++
+ }  // namespace rtcp
+ }  // namespace webrtc
+ #endif  // MODULES_RTP_RTCP_SOURCE_RTCP_PACKET_PLI_H_
+diff --git a/modules/rtp_rtcp/source/rtcp_packet/remb.cc b/modules/rtp_rtcp/source/rtcp_packet/remb.cc
+index 39795fb79c..330b680f75 100644
+--- a/modules/rtp_rtcp/source/rtcp_packet/remb.cc
++++ b/modules/rtp_rtcp/source/rtcp_packet/remb.cc
+@@ -107,30 +107,48 @@ bool Remb::Create(uint8_t* packet,
+                   size_t* index,
+                   size_t max_length,
+                   PacketReadyCallback callback) const {
++  // 越界判断
+   while (*index + BlockLength() > max_length) {
+     if (!OnBufferFull(packet, index, callback))
+       return false;
+   }
++  // 获得最后的位置
+   size_t index_end = *index + BlockLength();
++  // 创建报文的头部，第一行
+   CreateHeader(Psfb::kAfbMessageType, kPacketType, HeaderLength(), packet,
+                index);
++  // media_ssrc unused 设置为0
+   RTC_DCHECK_EQ(0, Psfb::media_ssrc());
++  // 设置sender_ssrc 和 media_ssrc
+   CreateCommonFeedback(packet + *index);
++  // index 移动
+   *index += kCommonFeedbackLength;
+ 
++  // 写入 独特的标志符 REMB
+   ByteWriter<uint32_t>::WriteBigEndian(packet + *index, kUniqueIdentifier);
++  // 移动
+   *index += sizeof(uint32_t);
++  // 18位，前面2位是0，其他10个1
+   const uint32_t kMaxMantissa = 0x3ffff;  // 18 bits.
++  // 尾数，记录比特率，比特率是一个int64_t，转为了unint64_t
+   uint64_t mantissa = bitrate_bps_;
++  // 指数
+   uint8_t exponenta = 0;
++  // 如果尾数比最大尾数要大
+   while (mantissa > kMaxMantissa) {
++    // 右移一位，指数加1
+     mantissa >>= 1;
+     ++exponenta;
+   }
++  // 加上一个8位的num ssrc
+   packet[(*index)++] = static_cast<uint8_t>(ssrcs_.size());
++  // 6位的指数，加两位的尾数的最高位
+   packet[(*index)++] = (exponenta << 2) | (mantissa >> 16);
++  // 写入16位
+   ByteWriter<uint16_t>::WriteBigEndian(packet + *index, mantissa & 0xffff);
++  // index增加
+   *index += sizeof(uint16_t);
++  // ssrc的处理
+ 
+   for (uint32_t ssrc : ssrcs_) {
+     ByteWriter<uint32_t>::WriteBigEndian(packet + *index, ssrc);
+diff --git a/modules/rtp_rtcp/source/rtcp_packet/remb.h b/modules/rtp_rtcp/source/rtcp_packet/remb.h
+index b7075c0f23..822677c051 100644
+--- a/modules/rtp_rtcp/source/rtcp_packet/remb.h
++++ b/modules/rtp_rtcp/source/rtcp_packet/remb.h
+@@ -45,6 +45,7 @@ class Remb : public Psfb {
+               PacketReadyCallback callback) const override;
+ 
+  private:
++ // 82 69 77 66
+   static constexpr uint32_t kUniqueIdentifier = 0x52454D42;  // 'R' 'E' 'M' 'B'.
+ 
+   // Media ssrc is unused, shadow base class setter and getter.
+diff --git a/modules/rtp_rtcp/source/rtcp_packet/transport_feedback.cc b/modules/rtp_rtcp/source/rtcp_packet/transport_feedback.cc
+index 50102c21a3..164106e2f4 100644
+--- a/modules/rtp_rtcp/source/rtcp_packet/transport_feedback.cc
++++ b/modules/rtp_rtcp/source/rtcp_packet/transport_feedback.cc
+@@ -30,6 +30,7 @@ namespace {
+ // * 4 bytes Common RTCP Packet Header
+ // * 8 bytes Common Packet Format for RTCP Feedback Messages
+ // * 8 bytes FeedbackPacket header
++// 4 第一行 8 第2，3行 8 第4，5行
+ constexpr size_t kTransportFeedbackHeaderSizeBytes = 4 + 8 + 8;
+ constexpr size_t kChunkSizeBytes = 2;
+ // TODO(sprang): Add support for dynamic max size for easier fragmentation,
+@@ -334,6 +335,7 @@ bool TransportFeedback::AddReceivedPacket(uint16_t sequence_number,
+ 
+   uint16_t next_seq_no = base_seq_no_ + num_seq_no_;
+   if (sequence_number != next_seq_no) {
++    // 如果丢失了序列号sequence_number的包，则添加delta=0到rtpfb中
+     uint16_t last_seq_no = next_seq_no - 1;
+     if (!IsNewerSequenceNumber(sequence_number, last_seq_no))
+       return false;
+@@ -674,6 +676,7 @@ void TransportFeedback::Clear() {
+   size_bytes_ = kTransportFeedbackHeaderSizeBytes;
+ }
+ 
++// 添加包
+ bool TransportFeedback::AddDeltaSize(DeltaSize delta_size) {
+   if (num_seq_no_ == kMaxReportedPackets)
+     return false;
+diff --git a/modules/rtp_rtcp/source/rtcp_receiver.cc b/modules/rtp_rtcp/source/rtcp_receiver.cc
+index 47843be810..56fa57694d 100644
+--- a/modules/rtp_rtcp/source/rtcp_receiver.cc
++++ b/modules/rtp_rtcp/source/rtcp_receiver.cc
+@@ -18,7 +18,7 @@
+ #include <memory>
+ #include <utility>
+ #include <vector>
+-
++#include <fstream>
+ #include "api/video/video_bitrate_allocation.h"
+ #include "api/video/video_bitrate_allocator.h"
+ #include "modules/rtp_rtcp/source/rtcp_packet/bye.h"
+@@ -132,6 +132,7 @@ struct RTCPReceiver::PacketInformation {
+   std::vector<ReportBlockData> report_block_datas;
+   int64_t rtt_ms = 0;
+   uint32_t receiver_estimated_max_bitrate_bps = 0;
++  int32_t receiver_diff_information = 0;
+   std::unique_ptr<rtcp::TransportFeedback> transport_feedback;
+   absl::optional<VideoBitrateAllocation> target_bitrate_allocation;
+   absl::optional<NetworkStateEstimate> network_state_estimate;
+@@ -147,6 +148,7 @@ RTCPReceiver::RTCPReceiver(const RtpRtcpInterface::Configuration& config,
+       registered_ssrcs_(false, config),
+       rtcp_bandwidth_observer_(config.bandwidth_callback),
+       rtcp_intra_frame_observer_(config.intra_frame_callback),
++      rtcp_diff_observer_(config.differ_callback),
+       rtcp_loss_notification_observer_(config.rtcp_loss_notification_observer),
+       network_state_estimate_observer_(config.network_state_estimate_observer),
+       transport_feedback_observer_(config.transport_feedback_callback),
+@@ -181,6 +183,7 @@ RTCPReceiver::RTCPReceiver(const RtpRtcpInterface::Configuration& config,
+       registered_ssrcs_(true, config),
+       rtcp_bandwidth_observer_(config.bandwidth_callback),
+       rtcp_intra_frame_observer_(config.intra_frame_callback),
++      rtcp_diff_observer_(config.differ_callback),
+       rtcp_loss_notification_observer_(config.rtcp_loss_notification_observer),
+       network_state_estimate_observer_(config.network_state_estimate_observer),
+       transport_feedback_observer_(config.transport_feedback_callback),
+@@ -228,9 +231,11 @@ void RTCPReceiver::IncomingPacket(rtc::ArrayView<const uint8_t> packet) {
+   }
+ 
+   PacketInformation packet_information;
++  // 解析 RTCP 复合分组
+   if (!ParseCompoundPacket(packet, &packet_information))
+     return;
+   TriggerCallbacksFromRtcpPacket(packet_information);
++  // 触发 RTCP 分组对应的回调函数
+ }
+ 
+ // This method is only used by test and legacy code, so we should be able to
+@@ -698,6 +703,20 @@ void RTCPReceiver::HandleReportBlock(const ReportBlock& report_block,
+   packet_information->report_blocks.push_back(
+       report_block_data->report_block());
+   packet_information->report_block_datas.push_back(*report_block_data);
++  // get rtt here
++  std::ofstream outfile;
++  if (rtt_flag == 0) {
++    outfile.open("/home/yec/yec/data/rtt.txt", std::ios::trunc);
++    rtt_flag = 1;
++  }
++  else {
++    outfile.open("/home/yec/yec/data/rtt.txt", std::ios::app);
++  }
++  auto current_ts = clock_->TimeInMilliseconds();
++  auto current_rtt = rtt_ms;
++  outfile << "time:" << current_ts << " ";
++  outfile << "rtt= " << current_rtt << std::endl;
++  outfile.close();
+ }
+ 
+ RTCPReceiver::TmmbrInformation* RTCPReceiver::FindOrCreateTmmbrInfo(
+@@ -1059,6 +1078,14 @@ void RTCPReceiver::HandlePsfbApp(const CommonHeader& rtcp_block,
+     }
+   }
+ 
++  {
++    rtcp::Dfb dfb;
++    if (dfb.Parse(rtcp_block)) {
++      packet_information->packet_type_flags |= kRtcpDfb;
++      packet_information->receiver_diff_information=dfb.get_diff();
++      return;
++    }
++  }
+   RTC_LOG(LS_WARNING) << "Unknown PSFB-APP packet.";
+ 
+   ++num_skipped_packets_;
+@@ -1173,6 +1200,16 @@ void RTCPReceiver::TriggerCallbacksFromRtcpPacket(
+       rtcp_intra_frame_observer_->OnReceivedIntraFrameRequest(main_ssrc_);
+     }
+   }
++  if (rtcp_diff_observer_) {
++    //RTC_DCHECK(!receiver_only_);
++    if (packet_information.packet_type_flags & kRtcpDfb) {
++      RTC_LOG(LS_VERBOSE)
++          << "Incoming DFB from SSRC " << packet_information.remote_ssrc;
++      RTC_LOG(LS_INFO)
++          << "Incoming DFB diff = "<< packet_information.receiver_diff_information;
++      rtcp_diff_observer_->OnReceivedDiffRequest(packet_information.receiver_diff_information);
++    }
++  }
+   if (rtcp_loss_notification_observer_ &&
+       (packet_information.packet_type_flags & kRtcpLossNotification)) {
+     rtcp::LossNotification* loss_notification =
+diff --git a/modules/rtp_rtcp/source/rtcp_receiver.h b/modules/rtp_rtcp/source/rtcp_receiver.h
+index f45b783701..9281ee8574 100644
+--- a/modules/rtp_rtcp/source/rtcp_receiver.h
++++ b/modules/rtp_rtcp/source/rtcp_receiver.h
+@@ -97,7 +97,7 @@ class RTCPReceiver final {
+                ModuleRtpRtcpImpl2* owner);
+ 
+   ~RTCPReceiver();
+-
++  int rtt_flag = 0;
+   void IncomingPacket(const uint8_t* packet, size_t packet_size) {
+     IncomingPacket(rtc::MakeArrayView(packet, packet_size));
+   }
+@@ -382,6 +382,7 @@ class RTCPReceiver final {
+ 
+   RtcpBandwidthObserver* const rtcp_bandwidth_observer_;
+   RtcpIntraFrameObserver* const rtcp_intra_frame_observer_;
++  RtcpDiffObserver* const rtcp_diff_observer_;
+   RtcpLossNotificationObserver* const rtcp_loss_notification_observer_;
+   NetworkStateEstimateObserver* const network_state_estimate_observer_;
+   TransportFeedbackObserver* const transport_feedback_observer_;
+diff --git a/modules/rtp_rtcp/source/rtcp_sender.cc b/modules/rtp_rtcp/source/rtcp_sender.cc
+index a07e5aa641..67ebe5aa49 100644
+--- a/modules/rtp_rtcp/source/rtcp_sender.cc
++++ b/modules/rtp_rtcp/source/rtcp_sender.cc
+@@ -139,7 +139,8 @@ RTCPSender::Configuration RTCPSender::Configuration::FromRtpRtcpConfiguration(
+ }
+ 
+ RTCPSender::RTCPSender(Configuration config)
+-    : audio_(config.audio),
++    : difb_info(0),
++      audio_(config.audio),
+       ssrc_(config.local_media_ssrc),
+       clock_(config.clock),
+       random_(clock_->TimeInMicroseconds()),
+@@ -160,7 +161,7 @@ RTCPSender::RTCPSender(Configuration config)
+       sequence_number_fir_(0),
+ 
+       remb_bitrate_(0),
+-
++      
+       tmmbr_send_bps_(0),
+       packet_oh_send_(0),
+       max_packet_size_(IP_PACKET_SIZE - 28),  // IPv4 + UDP by default.
+@@ -176,6 +177,7 @@ RTCPSender::RTCPSender(Configuration config)
+   builders_[kRtcpRr] = &RTCPSender::BuildRR;
+   builders_[kRtcpSdes] = &RTCPSender::BuildSDES;
+   builders_[kRtcpPli] = &RTCPSender::BuildPLI;
++  builders_[kRtcpDfb] = &RTCPSender::BuildDFB;
+   builders_[kRtcpFir] = &RTCPSender::BuildFIR;
+   builders_[kRtcpRemb] = &RTCPSender::BuildREMB;
+   builders_[kRtcpBye] = &RTCPSender::BuildBYE;
+@@ -496,6 +498,14 @@ void RTCPSender::BuildPLI(const RtcpContext& ctx, PacketSender& sender) {
+   sender.AppendPacket(pli);
+ }
+ 
++void RTCPSender::BuildDFB(const RtcpContext& ctx , PacketSender& sender){
++  rtcp::Dfb dfb;
++  dfb.SetSenderSsrc(ssrc_);
++  //dfb.SetMediaSsrc(remote_ssrc_);
++  dfb.Setdiffinfo(difb_info);
++  sender.AppendPacket(dfb);
++}
++
+ void RTCPSender::BuildFIR(const RtcpContext& ctx, PacketSender& sender) {
+   ++sequence_number_fir_;
+ 
+diff --git a/modules/rtp_rtcp/source/rtcp_sender.h b/modules/rtp_rtcp/source/rtcp_sender.h
+index 00b58b400f..b25f00e661 100644
+--- a/modules/rtp_rtcp/source/rtcp_sender.h
++++ b/modules/rtp_rtcp/source/rtcp_sender.h
+@@ -159,7 +159,7 @@ class RTCPSender final {
+       RTC_LOCKS_EXCLUDED(mutex_rtcp_sender_);
+ 
+   void UnsetRemb() RTC_LOCKS_EXCLUDED(mutex_rtcp_sender_);
+-
++  
+   bool TMMBR() const RTC_LOCKS_EXCLUDED(mutex_rtcp_sender_);
+ 
+   void SetMaxRtpPacketSize(size_t max_packet_size)
+@@ -178,7 +178,9 @@ class RTCPSender final {
+   void SendCombinedRtcpPacket(
+       std::vector<std::unique_ptr<rtcp::RtcpPacket>> rtcp_packets)
+       RTC_LOCKS_EXCLUDED(mutex_rtcp_sender_);
+-
++      
++  // DIFB
++  int32_t difb_info;
+  private:
+   class RtcpContext;
+   class PacketSender;
+@@ -206,6 +208,8 @@ class RTCPSender final {
+       RTC_EXCLUSIVE_LOCKS_REQUIRED(mutex_rtcp_sender_);
+   void BuildPLI(const RtcpContext& context, PacketSender& sender)
+       RTC_EXCLUSIVE_LOCKS_REQUIRED(mutex_rtcp_sender_);
++  void BuildDFB(const RtcpContext& context, PacketSender& sender)
++      RTC_EXCLUSIVE_LOCKS_REQUIRED(mutex_rtcp_sender_);
+   void BuildREMB(const RtcpContext& context, PacketSender& sender)
+       RTC_EXCLUSIVE_LOCKS_REQUIRED(mutex_rtcp_sender_);
+   void BuildTMMBR(const RtcpContext& context, PacketSender& sender)
+diff --git a/modules/rtp_rtcp/source/rtp_rtcp_impl2.cc b/modules/rtp_rtcp/source/rtp_rtcp_impl2.cc
+index 6f39c5ce53..29764cc718 100644
+--- a/modules/rtp_rtcp/source/rtp_rtcp_impl2.cc
++++ b/modules/rtp_rtcp/source/rtp_rtcp_impl2.cc
+@@ -520,6 +520,11 @@ int32_t ModuleRtpRtcpImpl2::SendRTCP(RTCPPacketType packet_type) {
+   return rtcp_sender_.SendRTCP(GetFeedbackState(), packet_type);
+ }
+ 
++int32_t ModuleRtpRtcpImpl2::SendDIFB(int32_t diff_info) {
++  rtcp_sender_.difb_info=diff_info;
++  return rtcp_sender_.SendRTCP(GetFeedbackState(), kRtcpDfb);
++}
++
+ void ModuleRtpRtcpImpl2::GetSendStreamDataCounters(
+     StreamDataCounters* rtp_counters,
+     StreamDataCounters* rtx_counters) const {
+diff --git a/modules/rtp_rtcp/source/rtp_rtcp_impl2.h b/modules/rtp_rtcp/source/rtp_rtcp_impl2.h
+index 535907f2cb..312e134dfb 100644
+--- a/modules/rtp_rtcp/source/rtp_rtcp_impl2.h
++++ b/modules/rtp_rtcp/source/rtp_rtcp_impl2.h
+@@ -201,7 +201,8 @@ class ModuleRtpRtcpImpl2 final : public RtpRtcpInterface,
+   // Normal SR and RR are triggered via the task queue that's current when this
+   // object is created.
+   int32_t SendRTCP(RTCPPacketType rtcpPacketType) override;
+-
++  
++  int32_t SendDIFB(int32_t diff_info) override; 
+   void GetSendStreamDataCounters(
+       StreamDataCounters* rtp_counters,
+       StreamDataCounters* rtx_counters) const override;
+@@ -231,7 +232,7 @@ class ModuleRtpRtcpImpl2 final : public RtpRtcpInterface,
+   int32_t SendNACK(const uint16_t* nack_list, uint16_t size) override;
+ 
+   void SendNack(const std::vector<uint16_t>& sequence_numbers) override;
+-
++  
+   // Store the sent packets, needed to answer to a negative acknowledgment
+   // requests.
+   void SetStorePacketsStatus(bool enable, uint16_t number_to_store) override;
+diff --git a/modules/rtp_rtcp/source/rtp_rtcp_interface.h b/modules/rtp_rtcp/source/rtp_rtcp_interface.h
+index f3cb8d2c86..9b6f44c813 100644
+--- a/modules/rtp_rtcp/source/rtp_rtcp_interface.h
++++ b/modules/rtp_rtcp/source/rtp_rtcp_interface.h
+@@ -64,6 +64,9 @@ class RtpRtcpInterface : public RtcpFeedbackSenderInterface {
+     // Called when the receiver requests an intra frame.
+     RtcpIntraFrameObserver* intra_frame_callback = nullptr;
+ 
++    // Called when the receiver requests an Differ request
++    RtcpDiffObserver * differ_callback = nullptr; 
++    
+     // Called when the receiver sends a loss notification.
+     RtcpLossNotificationObserver* rtcp_loss_notification_observer = nullptr;
+ 
+@@ -400,6 +403,7 @@ class RtpRtcpInterface : public RtcpFeedbackSenderInterface {
+   // Returns -1 on failure else 0.
+   virtual int32_t SendRTCP(RTCPPacketType rtcp_packet_type) = 0;
+ 
++  virtual int32_t SendDIFB(int32_t diff_info){return 1;}
+   // Returns send statistics for the RTP and RTX stream.
+   virtual void GetSendStreamDataCounters(
+       StreamDataCounters* rtp_counters,
+@@ -449,6 +453,8 @@ class RtpRtcpInterface : public RtcpFeedbackSenderInterface {
+   // Requests new key frame.
+   // using PLI, https://tools.ietf.org/html/rfc4585#section-6.3.1.1
+   void SendPictureLossIndication() { SendRTCP(kRtcpPli); }
++  // 模仿 NACK的DFB
++  void SendDiffFeedback(int32_t diff_info) { SendDIFB(diff_info); }
+   // using FIR, https://tools.ietf.org/html/rfc5104#section-4.3.1.2
+   void SendFullIntraRequest() { SendRTCP(kRtcpFir); }
+ 
+diff --git a/modules/video_capture/video_capture_config.h b/modules/video_capture/video_capture_config.h
+index f285b9eeb1..c0b71edf37 100644
+--- a/modules/video_capture/video_capture_config.h
++++ b/modules/video_capture/video_capture_config.h
+@@ -13,8 +13,8 @@
+ 
+ namespace webrtc {
+ namespace videocapturemodule {
+-enum { kDefaultWidth = 640 };     // Start width
+-enum { kDefaultHeight = 480 };    // Start heigt
++enum { kDefaultWidth = 1280 };     // Start width
++enum { kDefaultHeight = 720 };    // Start heigt
+ enum { kDefaultFrameRate = 30 };  // Start frame rate
+ 
+ enum { kMaxFrameRate = 60 };  // Max allowed frame rate of the start image
+diff --git a/modules/video_capture/video_capture_impl.cc b/modules/video_capture/video_capture_impl.cc
+index 6619d15924..1717941756 100644
+--- a/modules/video_capture/video_capture_impl.cc
++++ b/modules/video_capture/video_capture_impl.cc
+@@ -12,6 +12,8 @@
+ 
+ #include <stdlib.h>
+ #include <string.h>
++#include <fstream>
++#include <iostream>
+ 
+ #include "api/video/i420_buffer.h"
+ #include "api/video/video_frame_buffer.h"
+@@ -23,6 +25,7 @@
+ #include "rtc_base/trace_event.h"
+ #include "third_party/libyuv/include/libyuv.h"
+ 
++extern int shared_frame_index;
+ namespace webrtc {
+ namespace videocapturemodule {
+ 
+@@ -118,16 +121,33 @@ int32_t VideoCaptureImpl::IncomingFrame(uint8_t* videoFrame,
+                                         size_t videoFrameLength,
+                                         const VideoCaptureCapability& frameInfo,
+                                         int64_t captureTime /*=0*/) {
++  // frameInfo.videoType 更改 format
++  VideoType format = webrtc::VideoType::kRGB24;
+   MutexLock lock(&api_lock_);
+-
+-  const int32_t width = frameInfo.width;
+-  const int32_t height = frameInfo.height;
++  std::ifstream video;
++  const int32_t width = 1920;
++  const int32_t height = 1080;
++  // 一秒30帧, 30 * 10 = 300, 播放10s的视频即可
++  shared_frame_index = frame_index;
++  uint64_t offset = width * height * 3 *(uint64_t)(frame_index % 300);
++  videoFrameLength = width * height * 3;
++  video.open("/home/yec/Desktop/output.rgb");
++  video.seekg(offset, std::ios::beg);
++  videoFrame = new uint8_t[videoFrameLength];
++  video.read((char *)videoFrame, videoFrameLength);
++  video.close();
++  // std::cout << "------" << shared_frame_index << std::endl;
++  frame_index++;
++  // 获取帧的宽和高
++  // 修改自定义
++  // const int32_t width = frameInfo.width;
++  // const int32_t height = frameInfo.height;
+ 
+   TRACE_EVENT1("webrtc", "VC::IncomingFrame", "capture_time", captureTime);
+ 
+   // Not encoded, convert to I420.
+   if (frameInfo.videoType != VideoType::kMJPEG &&
+-      CalcBufferSize(frameInfo.videoType, width, abs(height)) !=
++      CalcBufferSize(format, width, abs(height)) !=
+           videoFrameLength) {
+     RTC_LOG(LS_ERROR) << "Wrong incoming frame length.";
+     return -1;
+@@ -182,13 +202,17 @@ int32_t VideoCaptureImpl::IncomingFrame(uint8_t* videoFrame,
+       buffer.get()->StrideU(), buffer.get()->MutableDataV(),
+       buffer.get()->StrideV(), 0, 0,  // No Cropping
+       width, height, target_width, target_height, rotation_mode,
+-      ConvertVideoType(frameInfo.videoType));
++      ConvertVideoType(format));
++  // 关闭指针
++  delete videoFrame;
++
+   if (conversionResult < 0) {
+     RTC_LOG(LS_ERROR) << "Failed to convert capture frame from type "
+-                      << static_cast<int>(frameInfo.videoType) << "to I420.";
++                      << static_cast<int>(format) << "to I420.";
+     return -1;
+   }
+ 
++  // 设置时间戳
+   VideoFrame captureFrame =
+       VideoFrame::Builder()
+           .set_video_frame_buffer(buffer)
+@@ -198,6 +222,7 @@ int32_t VideoCaptureImpl::IncomingFrame(uint8_t* videoFrame,
+           .build();
+   captureFrame.set_ntp_time_ms(captureTime);
+ 
++  // 后续分发
+   DeliverCapturedFrame(captureFrame);
+ 
+   return 0;
+diff --git a/modules/video_capture/video_capture_impl.h b/modules/video_capture/video_capture_impl.h
+index 9e4afe7ec1..bca0658f8b 100644
+--- a/modules/video_capture/video_capture_impl.h
++++ b/modules/video_capture/video_capture_impl.h
+@@ -40,6 +40,7 @@ class VideoCaptureImpl : public VideoCaptureModule {
+    *   deviceUniqueIdUTF8 -  name of the device. Available names can be found by
+    * using GetDeviceName
+    */
++  int frame_index = 0;
+   static rtc::scoped_refptr<VideoCaptureModule> Create(
+       const char* deviceUniqueIdUTF8);
+ 
+diff --git a/modules/video_coding/frame_buffer2.cc b/modules/video_coding/frame_buffer2.cc
+index ba46327a7b..57aac172cf 100644
+--- a/modules/video_coding/frame_buffer2.cc
++++ b/modules/video_coding/frame_buffer2.cc
+@@ -36,22 +36,27 @@ namespace video_coding {
+ 
+ namespace {
+ // Max number of frames the buffer will hold.
++// buffer最多存储多少帧
+ constexpr size_t kMaxFramesBuffered = 800;
+ 
+ // Default value for the maximum decode queue size that is used when the
+ // low-latency renderer is used.
++// 使用低延迟渲染器时使用的最大解码队列大小的默认值。
+ constexpr size_t kZeroPlayoutDelayDefaultMaxDecodeQueueSize = 8;
+ 
+ // Max number of decoded frame info that will be saved.
++// 将保存的解码帧信息的最大数量
+ constexpr int kMaxFramesHistory = 1 << 13;
+ 
+ // The time it's allowed for a frame to be late to its rendering prediction and
+ // still be rendered.
++// 允许帧晚于其渲染预测但仍被渲染的时间。
+ constexpr int kMaxAllowedFrameDelayMs = 5;
+ 
+ constexpr int64_t kLogNonDecodedIntervalMs = 5000;
+ }  // namespace
+ 
++// 构造函数
+ FrameBuffer::FrameBuffer(Clock* clock,
+                          VCMTiming* timing,
+                          VCMReceiveStatisticsCallback* stats_callback)
+@@ -74,10 +79,12 @@ FrameBuffer::FrameBuffer(Clock* clock,
+   callback_checker_.Detach();
+ }
+ 
++// 析构函数
+ FrameBuffer::~FrameBuffer() {
+   RTC_DCHECK_RUN_ON(&construction_checker_);
+ }
+ 
++// 获取下一帧进行解码
+ void FrameBuffer::NextFrame(int64_t max_wait_time_ms,
+                             bool keyframe_required,
+                             rtc::TaskQueue* callback_queue,
+@@ -85,6 +92,7 @@ void FrameBuffer::NextFrame(int64_t max_wait_time_ms,
+   RTC_DCHECK_RUN_ON(&callback_checker_);
+   RTC_DCHECK(callback_queue->IsCurrent());
+   TRACE_EVENT0("webrtc", "FrameBuffer::NextFrame");
++  // 当前时钟 + 等待时间 = 最新返回时间
+   int64_t latest_return_time_ms =
+       clock_->TimeInMilliseconds() + max_wait_time_ms;
+ 
+@@ -102,6 +110,7 @@ void FrameBuffer::NextFrame(int64_t max_wait_time_ms,
+ void FrameBuffer::StartWaitForNextFrameOnQueue() {
+   RTC_DCHECK(callback_queue_);
+   RTC_DCHECK(!callback_task_.Running());
++  // 解码时间
+   int64_t wait_ms = FindNextFrame(clock_->TimeInMilliseconds());
+   callback_task_ = RepeatingTaskHandle::DelayedStart(
+       callback_queue_->Get(), TimeDelta::Millis(wait_ms), [this] {
+@@ -504,6 +513,7 @@ int64_t FrameBuffer::InsertFrame(std::unique_ptr<EncodedFrame> frame) {
+   return last_continuous_frame_id;
+ }
+ 
++// 连续性传播
+ void FrameBuffer::PropagateContinuity(FrameMap::iterator start) {
+   TRACE_EVENT0("webrtc", "FrameBuffer::PropagateContinuity");
+   RTC_DCHECK(start->second.continuous);
+@@ -538,6 +548,7 @@ void FrameBuffer::PropagateContinuity(FrameMap::iterator start) {
+   }
+ }
+ 
++// 可解码传播
+ void FrameBuffer::PropagateDecodability(const FrameInfo& info) {
+   TRACE_EVENT0("webrtc", "FrameBuffer::PropagateDecodability");
+   for (size_t d = 0; d < info.dependent_frames.size(); ++d) {
+diff --git a/modules/video_coding/frame_buffer2.h b/modules/video_coding/frame_buffer2.h
+index 411c69cefd..e2c0c17323 100644
+--- a/modules/video_coding/frame_buffer2.h
++++ b/modules/video_coding/frame_buffer2.h
+@@ -161,6 +161,7 @@ class FrameBuffer {
+   RTC_NO_UNIQUE_ADDRESS SequenceChecker callback_checker_;
+ 
+   // Stores only undecoded frames.
++  // 存储没有被解码的帧
+   FrameMap frames_ RTC_GUARDED_BY(mutex_);
+   DecodedFramesHistory decoded_frames_history_ RTC_GUARDED_BY(mutex_);
+ 
+diff --git a/modules/video_coding/frame_buffer2_unittest.cc b/modules/video_coding/frame_buffer2_unittest.cc
+index be838c748e..53e76c0ad2 100644
+--- a/modules/video_coding/frame_buffer2_unittest.cc
++++ b/modules/video_coding/frame_buffer2_unittest.cc
+@@ -41,7 +41,7 @@ class VCMTimingFake : public VCMTiming {
+   explicit VCMTimingFake(Clock* clock) : VCMTiming(clock) {}
+ 
+   int64_t RenderTimeMs(uint32_t frame_timestamp,
+-                       int64_t now_ms) const override {
++                       int64_t now_ms)  override {
+     if (last_ms_ == -1) {
+       last_ms_ = now_ms + kDelayMs;
+       last_timestamp_ = frame_timestamp;
+diff --git a/modules/video_coding/packet_buffer.cc b/modules/video_coding/packet_buffer.cc
+index 9ad56cae4a..be6697dbb3 100644
+--- a/modules/video_coding/packet_buffer.cc
++++ b/modules/video_coding/packet_buffer.cc
+@@ -64,35 +64,45 @@ PacketBuffer::InsertResult PacketBuffer::InsertPacket(
+     std::unique_ptr<PacketBuffer::Packet> packet) {
+   PacketBuffer::InsertResult result;
+ 
++  // 获取包的seq
+   uint16_t seq_num = packet->seq_num;
++  // 包在buffer里的索引
+   size_t index = seq_num % buffer_.size();
++  // 如果是第一个包
+ 
+   if (!first_packet_received_) {
++    // 保存第一个包序号
+     first_seq_num_ = seq_num;
+     first_packet_received_ = true;
+   } else if (AheadOf(first_seq_num_, seq_num)) {
+     // If we have explicitly cleared past this packet then it's old,
+     // don't insert it, just silently ignore it.
++    // 老包淘汰机制，如果接受到的包比first还老，并且packet buffer已经clear过
+     if (is_cleared_to_first_seq_num_) {
+       return result;
+     }
+ 
++    // 如果没有clear过，那么重置first，防止由于包的乱需到达，first设置错误
+     first_seq_num_ = seq_num;
+   }
+ 
+   if (buffer_[index] != nullptr) {
++    // 重复包的处理
+     // Duplicate packet, just delete the payload.
+     if (buffer_[index]->seq_num == packet->seq_num) {
+       return result;
+     }
+ 
++    // index被占用，但是输入包和index包序号不等，说明Buffer满了，需要扩大
+     // The packet buffer is full, try to expand the buffer.
+     while (ExpandBufferSize() && buffer_[seq_num % buffer_.size()] != nullptr) {
+     }
+     index = seq_num % buffer_.size();
+ 
++    // index被占用，buffer也没办法扩容了
+     // Packet buffer is still full since we were unable to expand the buffer.
+     if (buffer_[index] != nullptr) {
++      // 全部清空
+       // Clear the buffer, delete payload, and return false to signal that a
+       // new keyframe is needed.
+       RTC_LOG(LS_WARNING) << "Clear PacketBuffer and request key frame.";
+@@ -102,11 +112,14 @@ PacketBuffer::InsertResult PacketBuffer::InsertPacket(
+     }
+   }
+ 
++  // 在index填入
+   packet->continuous = false;
+   buffer_[index] = std::move(packet);
+ 
++  // 更新丢包，检查不连续
+   UpdateMissingPackets(seq_num);
+-
++  
++  // 找包对应的帧
+   result.packets = FindFrames(seq_num);
+   return result;
+ }
+diff --git a/modules/video_coding/timing.cc b/modules/video_coding/timing.cc
+index 99e525a5d7..c84e8ebb34 100644
+--- a/modules/video_coding/timing.cc
++++ b/modules/video_coding/timing.cc
+@@ -58,11 +58,13 @@ void VCMTiming::Reset() {
+   prev_frame_timestamp_ = 0;
+ }
+ 
++// 渲染延迟
+ void VCMTiming::set_render_delay(int render_delay_ms) {
+   MutexLock lock(&mutex_);
+   render_delay_ms_ = render_delay_ms;
+ }
+ 
++// 最小播放延迟
+ void VCMTiming::set_min_playout_delay(int min_playout_delay_ms) {
+   MutexLock lock(&mutex_);
+   min_playout_delay_ms_ = min_playout_delay_ms;
+@@ -73,6 +75,7 @@ int VCMTiming::min_playout_delay() {
+   return min_playout_delay_ms_;
+ }
+ 
++// 最大播放延迟
+ void VCMTiming::set_max_playout_delay(int max_playout_delay_ms) {
+   MutexLock lock(&mutex_);
+   max_playout_delay_ms_ = max_playout_delay_ms;
+@@ -83,6 +86,7 @@ int VCMTiming::max_playout_delay() {
+   return max_playout_delay_ms_;
+ }
+ 
++// 设置抖动延迟
+ void VCMTiming::SetJitterDelay(int jitter_delay_ms) {
+   MutexLock lock(&mutex_);
+   if (jitter_delay_ms != jitter_delay_ms_) {
+@@ -96,6 +100,7 @@ void VCMTiming::SetJitterDelay(int jitter_delay_ms) {
+ 
+ void VCMTiming::UpdateCurrentDelay(uint32_t frame_timestamp) {
+   MutexLock lock(&mutex_);
++  // 获得target_delay
+   int target_delay_ms = TargetDelayInternal();
+ 
+   if (current_delay_ms_ == 0) {
+@@ -104,6 +109,8 @@ void VCMTiming::UpdateCurrentDelay(uint32_t frame_timestamp) {
+   } else if (target_delay_ms != current_delay_ms_) {
+     int64_t delay_diff_ms =
+         static_cast<int64_t>(target_delay_ms) - current_delay_ms_;
++    // 保证视频平滑播放，以太大的步幅加大延迟，会出现“冻结”，小幅度增加delay，会出现慢动作
++    // 减小延迟会加速播放
+     // Never change the delay with more than 100 ms every second. If we're
+     // changing the delay in too large steps we will get noticeable freezes. By
+     // limiting the change we can increase the delay in smaller steps, which
+@@ -124,6 +131,7 @@ void VCMTiming::UpdateCurrentDelay(uint32_t frame_timestamp) {
+     if (max_change_ms <= 0) {
+       // Any changes less than 1 ms are truncated and will be postponed.
+       // Negative change will be due to reordering and should be ignored.
++      // 变化太小了，小于1ms应该被截断
+       return;
+     }
+     delay_diff_ms = std::max(delay_diff_ms, -max_change_ms);
+@@ -137,16 +145,24 @@ void VCMTiming::UpdateCurrentDelay(uint32_t frame_timestamp) {
+ void VCMTiming::UpdateCurrentDelay(int64_t render_time_ms,
+                                    int64_t actual_decode_time_ms) {
+   MutexLock lock(&mutex_);
++  // target delay
+   uint32_t target_delay_ms = TargetDelayInternal();
++  // render_time_ms 帧期望渲染时间
++  // 期望解码时间= 帧期望渲染时间 - 解码耗时 - 渲染耗时
++  // 实际产生的delay_ms=实际解码时间actual_decode_time_ms - 期望解码时间
+   int64_t delayed_ms =
+       actual_decode_time_ms -
+       (render_time_ms - RequiredDecodeTimeMs() - render_delay_ms_);
++  // 没有延迟，退出
+   if (delayed_ms < 0) {
+     return;
+   }
++  // 有延迟，上个时刻的延迟+实际产生延迟<=目标延迟
+   if (current_delay_ms_ + delayed_ms <= target_delay_ms) {
++    // 更新当前延迟
+     current_delay_ms_ += delayed_ms;
+   } else {
++    // 目标延迟是上限
+     current_delay_ms_ = target_delay_ms;
+   }
+ }
+@@ -171,7 +187,7 @@ void VCMTiming::IncomingTimestamp(uint32_t time_stamp, int64_t now_ms) {
+ }
+ 
+ int64_t VCMTiming::RenderTimeMs(uint32_t frame_timestamp,
+-                                int64_t now_ms) const {
++                                int64_t now_ms)  {
+   MutexLock lock(&mutex_);
+   return RenderTimeMsInternal(frame_timestamp, now_ms);
+ }
+@@ -183,8 +199,9 @@ void VCMTiming::SetLastDecodeScheduledTimestamp(
+ }
+ 
+ int64_t VCMTiming::RenderTimeMsInternal(uint32_t frame_timestamp,
+-                                        int64_t now_ms) const {
++                                        int64_t now_ms)  {
+   constexpr int kLowLatencyRendererMaxPlayoutDelayMs = 500;
++  // 播放延迟为0，或者开启了低延迟模式，立刻渲染
+   if (min_playout_delay_ms_ == 0 &&
+       (max_playout_delay_ms_ == 0 ||
+        (low_latency_renderer_enabled_ &&
+@@ -194,6 +211,7 @@ int64_t VCMTiming::RenderTimeMsInternal(uint32_t frame_timestamp,
+   }
+   // Note that TimestampExtrapolator::ExtrapolateLocalTime is not a const
+   // method; it mutates the object's wraparound state.
++  // 估计帧完成时间
+   int64_t estimated_complete_time_ms =
+       ts_extrapolator_->ExtrapolateLocalTime(frame_timestamp);
+   if (estimated_complete_time_ms == -1) {
+@@ -204,6 +222,29 @@ int64_t VCMTiming::RenderTimeMsInternal(uint32_t frame_timestamp,
+   // and `max_playout_delay_ms_`.
+   int actual_delay = std::max(current_delay_ms_, min_playout_delay_ms_);
+   actual_delay = std::min(actual_delay, max_playout_delay_ms_);
++  // yec add it
++  // 处理 diff 逻辑 , 保持数组大小为5
++  diffinfo= estimated_complete_time_ms + actual_delay - now_ms;
++  if(diff_recorder.size() < 5)
++    diff_recorder.push_back(diffinfo);
++  else{
++    diff_recorder.erase(diff_recorder.begin());
++    diff_recorder.push_back(diffinfo);
++  }
++  // 处理 diff 逻辑结束
++  FILE *p=fopen("/home/yec/yec/data/render_time.txt","a+");
++  if (p==NULL){
++    printf("cannot open it!");
++  }
++  fprintf(p,"time:%ld ",now_ms);
++  fprintf(p,"%s%ld ","estimated_complete_time= ",estimated_complete_time_ms);
++  fprintf(p,"%s%d ","actual_delay= ",actual_delay);
++  fprintf(p,"%s%ld ","diff= ",estimated_complete_time_ms+actual_delay-now_ms);
++  fprintf(p,"%s%u ","frame_timestamp= ",frame_timestamp);
++  fprintf(p,"%s%ld\n","render_time= ",estimated_complete_time_ms+actual_delay);
++  fclose(p);
++  // yec end it
++  // 帧最终的渲染时间
+   return estimated_complete_time_ms + actual_delay;
+ }
+ 
+@@ -243,6 +284,7 @@ int VCMTiming::TargetVideoDelay() const {
+   return TargetDelayInternal();
+ }
+ 
++// 添加的延迟
+ int VCMTiming::TargetDelayInternal() const {
+   return std::max(min_playout_delay_ms_,
+                   jitter_delay_ms_ + RequiredDecodeTimeMs() + render_delay_ms_);
+diff --git a/modules/video_coding/timing.h b/modules/video_coding/timing.h
+index 07c12e919a..3705affaed 100644
+--- a/modules/video_coding/timing.h
++++ b/modules/video_coding/timing.h
+@@ -21,7 +21,7 @@
+ #include "rtc_base/synchronization/mutex.h"
+ #include "rtc_base/thread_annotations.h"
+ #include "rtc_base/time/timestamp_extrapolator.h"
+-
++#include <vector>
+ namespace webrtc {
+ 
+ class Clock;
+@@ -29,6 +29,8 @@ class TimestampExtrapolator;
+ 
+ class VCMTiming {
+  public:
++  std::vector<int32_t> diff_recorder;
++  int32_t diffinfo;
+   explicit VCMTiming(Clock* clock);
+   virtual ~VCMTiming() = default;
+ 
+@@ -79,7 +81,7 @@ class VCMTiming {
+   // Returns the receiver system time when the frame with timestamp
+   // `frame_timestamp` should be rendered, assuming that the system time
+   // currently is `now_ms`.
+-  virtual int64_t RenderTimeMs(uint32_t frame_timestamp, int64_t now_ms) const;
++  virtual int64_t RenderTimeMs(uint32_t frame_timestamp, int64_t now_ms);
+ 
+   // Returns the maximum time in ms that we can wait for a frame to become
+   // complete before we must pass it to the decoder. render_time_ms==0 indicates
+@@ -120,7 +122,7 @@ class VCMTiming {
+ 
+  protected:
+   int RequiredDecodeTimeMs() const RTC_EXCLUSIVE_LOCKS_REQUIRED(mutex_);
+-  int64_t RenderTimeMsInternal(uint32_t frame_timestamp, int64_t now_ms) const
++  int64_t RenderTimeMsInternal(uint32_t frame_timestamp, int64_t now_ms)
+       RTC_EXCLUSIVE_LOCKS_REQUIRED(mutex_);
+   int TargetDelayInternal() const RTC_EXCLUSIVE_LOCKS_REQUIRED(mutex_);
+ 
+diff --git a/modules/video_coding/utility/quality_scaler.cc b/modules/video_coding/utility/quality_scaler.cc
+index 4d5e2b16fa..6202dab9ab 100644
+--- a/modules/video_coding/utility/quality_scaler.cc
++++ b/modules/video_coding/utility/quality_scaler.cc
+@@ -12,9 +12,10 @@
+ 
+ #include <memory>
+ #include <utility>
+-
++#include <deque>
+ #include "api/video/video_adaptation_reason.h"
+ #include "rtc_base/checks.h"
++#include "rtc_base/sharedlist.h"
+ #include "rtc_base/experiments/quality_scaler_settings.h"
+ #include "rtc_base/logging.h"
+ #include "rtc_base/numerics/exp_filter.h"
+@@ -28,6 +29,7 @@
+ #define log2(x) (log(x) / log(2))
+ #endif
+ 
++extern int drl_interval;
+ namespace webrtc {
+ 
+ namespace {
+@@ -39,7 +41,7 @@ static const int kFramedropPercentThreshold = 60;
+ static const size_t kMinFramesNeededToScale = 2 * 30;
+ 
+ }  // namespace
+-
++// RTC的分辨率/帧率调整其实是根据QP进行调整，QP过大图像失真，QP过小码率会很大
+ class QualityScaler::QpSmoother {
+  public:
+   explicit QpSmoother(float alpha)
+@@ -105,6 +107,7 @@ class QualityScaler::CheckQpTask {
+           }
+           RTC_DCHECK_EQ(state_, State::kCheckingQp);
+           RTC_DCHECK_RUN_ON(&quality_scaler_->task_checker_);
++          // 这里检查Qp
+           switch (quality_scaler_->CheckQp()) {
+             case QualityScaler::CheckQpResult::kInsufficientSamples: {
+               result_.observed_enough_frames = false;
+@@ -123,6 +126,7 @@ class QualityScaler::CheckQpTask {
+               quality_scaler_->ClearSamples();
+               break;
+             }
++            // 匹配case，如果qp计算出来需要降级，则下降
+             case QualityScaler::CheckQpResult::kLowQp: {
+               result_.observed_enough_frames = true;
+               result_.qp_usage_reported = true;
+@@ -264,6 +268,21 @@ void QualityScaler::ReportQp(int qp, int64_t time_sent_us) {
+     qp_smoother_high_->Add(qp, time_sent_us);
+   if (qp_smoother_low_)
+     qp_smoother_low_->Add(qp, time_sent_us);
++  smooth_qp = SharedList::smooth_deal(smooth_qp, qp, 0.8);
++  if (last_qp_time ==  0 || SharedList::qp_list()->size() < 5) {
++    while (SharedList::qp_list()->size() < 5)
++      SharedList::qp_list()->push_back(smooth_qp);
++    last_qp_time = time_sent_us / 1000;
++  }
++  else {
++    if (time_sent_us / 1000 - last_qp_time > drl_interval / 5) {
++      SharedList::qp_list()->pop_front();
++      SharedList::qp_list()->push_back(smooth_qp);
++      last_qp_time = time_sent_us / 1000;
++    }
++  }
++  
++  RTC_LOG(LS_INFO) << "QP time sent ms=" << time_sent_us / 1000;
+ }
+ 
+ bool QualityScaler::QpFastFilterLow() const {
+@@ -281,6 +300,7 @@ bool QualityScaler::QpFastFilterLow() const {
+   return (avg_qp_high) ? (avg_qp_high.value() <= thresholds_.low) : false;
+ }
+ 
++// 调用本函数，检测qp，判断是否需要降级/升级
+ QualityScaler::CheckQpResult QualityScaler::CheckQp() const {
+   RTC_DCHECK_RUN_ON(&task_checker_);
+   // Should be set through InitEncode -> Should be set by now.
+@@ -288,13 +308,14 @@ QualityScaler::CheckQpResult QualityScaler::CheckQp() const {
+ 
+   // If we have not observed at least this many frames we can't make a good
+   // scaling decision.
++  // 1. 观察到的帧不够，就不进行视频画面调整了（采样数目小于60）
+   const size_t frames = config_.use_all_drop_reasons
+                             ? framedrop_percent_all_.Size()
+                             : framedrop_percent_media_opt_.Size();
+   if (frames < min_frames_needed_) {
+     return CheckQpResult::kInsufficientSamples;
+   }
+-
++  // 2. 当drop_rate大于 60%，认为视频质量不佳
+   // Check if we should scale down due to high frame drop.
+   const absl::optional<int> drop_rate =
+       config_.use_all_drop_reasons
+@@ -306,23 +327,28 @@ QualityScaler::CheckQpResult QualityScaler::CheckQp() const {
+   }
+ 
+   // Check if we should scale up or down based on QP.
++  // 计算两个平均值
+   const absl::optional<int> avg_qp_high =
+       qp_smoother_high_ ? qp_smoother_high_->GetAvg()
+                         : average_qp_.GetAverageRoundedDown();
+   const absl::optional<int> avg_qp_low =
+       qp_smoother_low_ ? qp_smoother_low_->GetAvg()
+                        : average_qp_.GetAverageRoundedDown();
++  
+   if (avg_qp_high && avg_qp_low) {
+     RTC_LOG(LS_INFO) << "Checking average QP " << *avg_qp_high << " ("
+                      << *avg_qp_low << ").";
++    // 3. 当*avg_qp_high > 37,认为qp过高，图像失真
+     if (*avg_qp_high > thresholds_.high) {
+       return CheckQpResult::kHighQp;
+     }
++    // 4. 当*avg_qp_low <= 24,认为qp过低，对码率浪费严重
+     if (*avg_qp_low <= thresholds_.low) {
+       // QP has been low. We want to try a higher resolution.
+       return CheckQpResult::kLowQp;
+     }
+   }
++  // qp是正常
+   return CheckQpResult::kNormalQp;
+ }
+ 
+diff --git a/modules/video_coding/utility/quality_scaler.h b/modules/video_coding/utility/quality_scaler.h
+index aae5ce5dd9..1c5e3dd229 100644
+--- a/modules/video_coding/utility/quality_scaler.h
++++ b/modules/video_coding/utility/quality_scaler.h
+@@ -52,7 +52,8 @@ class QualityScaler {
+ 
+   void SetQpThresholds(VideoEncoder::QpThresholds thresholds);
+   bool QpFastFilterLow() const;
+-
++  int64_t last_qp_time = 0;
++  int smooth_qp = 0;
+   // The following members declared protected for testing purposes.
+  protected:
+   QualityScaler(QualityScalerQpUsageHandlerInterface* handler,
+diff --git a/rtc_base/experiments/encoder_info_settings.cc b/rtc_base/experiments/encoder_info_settings.cc
+index b39c68468f..814bc43151 100644
+--- a/rtc_base/experiments/encoder_info_settings.cc
++++ b/rtc_base/experiments/encoder_info_settings.cc
+@@ -32,6 +32,7 @@ std::vector<VideoEncoder::ResolutionBitrateLimits> ToResolutionBitrateLimits(
+ constexpr float kDefaultMinBitratebps = 30000;
+ }  // namespace
+ 
++// 分辨率对应的核心比特率，
+ // Default bitrate limits for simulcast with one active stream:
+ // {frame_size_pixels, min_start_bitrate_bps, min_bitrate_bps, max_bitrate_bps}.
+ std::vector<VideoEncoder::ResolutionBitrateLimits>
+diff --git a/rtc_base/logging.h b/rtc_base/logging.h
+index b981357aae..cbeface75f 100644
+--- a/rtc_base/logging.h
++++ b/rtc_base/logging.h
+@@ -50,7 +50,7 @@
+ #include <sstream>  // no-presubmit-check TODO(webrtc:8982)
+ #include <string>
+ #include <utility>
+-
++#include <queue>
+ #include "absl/base/attributes.h"
+ #include "absl/meta/type_traits.h"
+ #include "absl/strings/string_view.h"
+diff --git a/rtc_base/physical_socket_server.cc b/rtc_base/physical_socket_server.cc
+index 33ebb69e2d..e9d2dec4ff 100644
+--- a/rtc_base/physical_socket_server.cc
++++ b/rtc_base/physical_socket_server.cc
+@@ -108,7 +108,7 @@ namespace {
+ class ScopedSetTrue {
+  public:
+   ScopedSetTrue(bool* value) : value_(value) {
+-    RTC_DCHECK(!*value_);
++    // RTC_DCHECK(!*value_);
+     *value_ = true;
+   }
+   ~ScopedSetTrue() { *value_ = false; }
+@@ -1168,7 +1168,7 @@ void PhysicalSocketServer::Update(Dispatcher* pdispatcher) {
+ 
+ bool PhysicalSocketServer::Wait(int cmsWait, bool process_io) {
+   // We don't support reentrant waiting.
+-  RTC_DCHECK(!waiting_);
++  // RTC_DCHECK(!waiting_);
+   ScopedSetTrue s(&waiting_);
+ #if defined(WEBRTC_USE_EPOLL)
+   // We don't keep a dedicated "epoll" descriptor containing only the non-IO
+diff --git a/rtc_base/sharedlist.h b/rtc_base/sharedlist.h
+new file mode 100644
+index 0000000000..ac248eff88
+--- /dev/null
++++ b/rtc_base/sharedlist.h
+@@ -0,0 +1,53 @@
++#include <deque>
++#include <string>
++#include <unordered_map>
++namespace SharedList {
++  inline auto& loss_list() {
++    static std::deque<int>* p_list = NULL;
++    if (p_list == NULL) {
++      p_list = new std::deque<int>;
++    }
++    return p_list;
++  }
++  inline auto& bw_list() {
++    static std::deque<int>* p_list = NULL;
++    if (p_list == NULL) {
++      p_list = new std::deque<int>;
++    }
++    return p_list;
++  }
++  inline auto& rtt_list() {
++    static std::deque<int>* p_list = NULL;
++    if (p_list == NULL) {
++      p_list = new std::deque<int>;
++    }
++    return p_list;
++  }
++  inline auto& qp_list() {
++    static std::deque<int>* p_list = NULL;
++    if (p_list == NULL) {
++      p_list = new std::deque<int>;
++    }
++    return p_list;
++  }
++  inline auto& vb_list() {
++    static std::deque<int>* p_list = NULL;
++    if (p_list == NULL) {
++      p_list = new std::deque<int>;
++    }
++    return p_list;
++  }
++  inline auto& dec_str() {
++    static std::string* str;
++    if (str == NULL) {
++      str = new std::string("540,30");
++    }
++    return str;
++  }
++  inline int smooth_deal(int smooth_value, int temp, double factor) {
++    if (smooth_value == 0)
++      return temp;
++    else
++      return static_cast<int>(factor * temp + (1 - factor) * smooth_value); 
++  }
++}
+\ No newline at end of file
+diff --git a/test/rtcp_packet_parser.cc b/test/rtcp_packet_parser.cc
+index 94f500fe57..f6b7103429 100644
+--- a/test/rtcp_packet_parser.cc
++++ b/test/rtcp_packet_parser.cc
+@@ -60,7 +60,7 @@ bool RtcpPacketParser::Parse(const void* data, size_t length) {
+             break;
+           case rtcp::Psfb::kAfbMessageType:
+             if (!loss_notification_.Parse(header, &sender_ssrc_) &&
+-                !remb_.Parse(header, &sender_ssrc_)) {
++                !remb_.Parse(header, &sender_ssrc_) && !dfb_.Parse(header, &sender_ssrc_)) {
+               RTC_LOG(LS_WARNING) << "Unknown application layer FB message.";
+             }
+             break;
+diff --git a/test/rtcp_packet_parser.h b/test/rtcp_packet_parser.h
+index 4916195822..99e8a88700 100644
+--- a/test/rtcp_packet_parser.h
++++ b/test/rtcp_packet_parser.h
+@@ -119,6 +119,7 @@ class RtcpPacketParser {
+   PacketCounter<rtcp::ReceiverReport> receiver_report_;
+   PacketCounter<rtcp::LossNotification> loss_notification_;
+   PacketCounter<rtcp::Remb> remb_;
++  PacketCounter<rtcp::Dfb> dfb_;
+   PacketCounter<rtcp::Sdes> sdes_;
+   PacketCounter<rtcp::SenderReport> sender_report_;
+   PacketCounter<rtcp::Tmmbn> tmmbn_;
+diff --git a/test/scenario/call_client.cc b/test/scenario/call_client.cc
+index 3c306675a3..b8920193e6 100644
+--- a/test/scenario/call_client.cc
++++ b/test/scenario/call_client.cc
+@@ -140,6 +140,10 @@ NetworkControlUpdate NetworkControleUpdateCache::OnNetworkStateEstimate(
+   return Update(controller_->OnNetworkStateEstimate(msg));
+ }
+ 
++void NetworkControleUpdateCache::OnDiffFeedbackFlag(DiffUpadte diffmsg){
++  //return Update(controller_->OnDiffFeedbackFlag(diffmsg));
++  return ;
++}
+ NetworkControlUpdate NetworkControleUpdateCache::update_state() const {
+   return update_state_;
+ }
+diff --git a/test/scenario/call_client.h b/test/scenario/call_client.h
+index 08b0131350..2b5e8da8de 100644
+--- a/test/scenario/call_client.h
++++ b/test/scenario/call_client.h
+@@ -55,6 +55,7 @@ class NetworkControleUpdateCache : public NetworkControllerInterface {
+   NetworkControlUpdate OnNetworkStateEstimate(
+       NetworkStateEstimate msg) override;
+ 
++  void OnDiffFeedbackFlag(DiffUpadte diffmsg) override;
+   NetworkControlUpdate update_state() const;
+ 
+  private:
+diff --git a/video/adaptation/overuse_frame_detector.cc b/video/adaptation/overuse_frame_detector.cc
+index 9703ac8025..dbb01d02a2 100644
+--- a/video/adaptation/overuse_frame_detector.cc
++++ b/video/adaptation/overuse_frame_detector.cc
+@@ -639,7 +639,7 @@ void OveruseFrameDetector::CheckForOveruse(
+     return;
+ 
+   int64_t now_ms = rtc::TimeMillis();
+-
++  // 检查当前CPU性能是否超载
+   if (IsOverusing(*encode_usage_percent_)) {
+     // If the last thing we did was going up, and now have to back down, we need
+     // to check if this peak was short. If so we should back off to avoid going
+@@ -662,7 +662,7 @@ void OveruseFrameDetector::CheckForOveruse(
+     in_quick_rampup_ = false;
+     checks_above_threshold_ = 0;
+     ++num_overuse_detections_;
+-
++    // 视频降级
+     observer->AdaptDown();
+   } else if (IsUnderusing(*encode_usage_percent_, now_ms)) {
+     last_rampup_time_ms_ = now_ms;
+diff --git a/video/adaptation/quality_scaler_resource.cc b/video/adaptation/quality_scaler_resource.cc
+index c455252d45..7ccd103e1d 100644
+--- a/video/adaptation/quality_scaler_resource.cc
++++ b/video/adaptation/quality_scaler_resource.cc
+@@ -66,7 +66,7 @@ bool QualityScalerResource::QpFastFilterLow() {
+   RTC_DCHECK(is_started());
+   return quality_scaler_->QpFastFilterLow();
+ }
+-
++// 一个帧编码完了，就开始计算它的qp
+ void QualityScalerResource::OnEncodeCompleted(const EncodedImage& encoded_image,
+                                               int64_t time_sent_in_us) {
+   RTC_DCHECK_RUN_ON(encoder_queue());
+@@ -89,7 +89,21 @@ void QualityScalerResource::OnFrameDropped(
+       break;
+   }
+ }
+-
++// 调用OnResourceUsageStateMeasured对视频质量进行升级和降级
++// QualityScalerResource::OnReportQpUsageHigh
++//   → VideoStreamEncoderResource::OnResourceUsageStateMeasured
++//   → ResourceAdaptationProcessor::ResourceListenerDelegate::OnResourceUsageStateMeasured
++//   → ResourceAdaptationProcessor::OnResourceUsageStateMeasured
++//   → ResourceAdaptationProcessor::OnResourceOveruse
++//   → VideoStreamAdapter::ApplyAdaptation
++//   → VideoStreamAdapter::BroadcastVideoRestrictionsUpdate
++//   → VideoStreamEncoder::OnVideoSourceRestrictionsUpdated
++//   → VideoSourceSinkController::PushSourceSinkSettings
++//   → AdaptedVideoTrackSource::AddOrUpdateSink
++//   → AdaptedVideoTrackSource::OnSinkWantsChanged
++//   → VideoBroadcaster::AddOrUpdateSink
++//   → VideoBroadcaster::UpdateWants
++//  need to add
+ void QualityScalerResource::OnReportQpUsageHigh() {
+   OnResourceUsageStateMeasured(ResourceUsageState::kOveruse);
+ }
+diff --git a/video/adaptation/video_stream_encoder_resource_manager.cc b/video/adaptation/video_stream_encoder_resource_manager.cc
+index 6a1e9215a6..daa9006b5d 100644
+--- a/video/adaptation/video_stream_encoder_resource_manager.cc
++++ b/video/adaptation/video_stream_encoder_resource_manager.cc
+@@ -47,6 +47,7 @@ constexpr const char* kPixelLimitResourceFieldTrialName =
+     "WebRTC-PixelLimitResource";
+ 
+ bool IsResolutionScalingEnabled(DegradationPreference degradation_preference) {
++  RTC_LOG(LS_INFO) << "Farme rate change!";
+   return degradation_preference == DegradationPreference::MAINTAIN_FRAMERATE ||
+          degradation_preference == DegradationPreference::BALANCED;
+ }
+diff --git a/video/rtp_video_stream_receiver2.cc b/video/rtp_video_stream_receiver2.cc
+index 3a3e89572e..004da37fa3 100644
+--- a/video/rtp_video_stream_receiver2.cc
++++ b/video/rtp_video_stream_receiver2.cc
+@@ -676,6 +676,12 @@ void RtpVideoStreamReceiver2::RequestKeyFrame() {
+   }
+ }
+ 
++void RtpVideoStreamReceiver2::SendDiffFeedback(int32_t diff_info) {
++  RTC_DCHECK_RUN_ON(&worker_task_checker_);
++  rtp_rtcp_->SendDiffFeedback(diff_info);
++}
++
++
+ void RtpVideoStreamReceiver2::SendLossNotification(
+     uint16_t last_decoded_seq_num,
+     uint16_t last_received_seq_num,
+diff --git a/video/rtp_video_stream_receiver2.h b/video/rtp_video_stream_receiver2.h
+index ff9e43fa6d..f53cc22a5a 100644
+--- a/video/rtp_video_stream_receiver2.h
++++ b/video/rtp_video_stream_receiver2.h
+@@ -138,7 +138,9 @@ class RtpVideoStreamReceiver2 : public LossNotificationSender,
+ 
+   // Send an RTCP keyframe request.
+   void RequestKeyFrame() override;
+-
++  
++  // Send a DiffFeedback RTCP
++  void SendDiffFeedback(int32_t diff_info);
+   // Implements LossNotificationSender.
+   void SendLossNotification(uint16_t last_decoded_seq_num,
+                             uint16_t last_received_seq_num,
+@@ -223,7 +225,7 @@ class RtpVideoStreamReceiver2 : public LossNotificationSender,
+                               bool buffering_allowed) override;
+ 
+     // Send all RTCP feedback messages buffered thus far.
+-    void SendBufferedRtcpFeedback();
++   void SendBufferedRtcpFeedback();
+ 
+    private:
+     // LNTF-related state.
+diff --git a/video/video_receive_stream2.cc b/video/video_receive_stream2.cc
+index 045374d358..303bdc9099 100644
+--- a/video/video_receive_stream2.cc
++++ b/video/video_receive_stream2.cc
+@@ -184,6 +184,7 @@ int DetermineMaxWaitForFrame(const VideoReceiveStream::Config& config,
+                      : kMaxWaitForFrameMs;
+ }
+ 
++// 这里可以拿到timing信息
+ VideoReceiveStream2::VideoReceiveStream2(
+     TaskQueueFactory* task_queue_factory,
+     Call* call,
+@@ -624,6 +625,11 @@ void VideoReceiveStream2::SendNack(
+   rtp_video_stream_receiver_.RequestPacketRetransmit(sequence_numbers);
+ }
+ 
++void VideoReceiveStream2::SendDiffFeedback(int64_t timestamp_ms, int32_t diff_info) {
++  // 发送DFB报文
++  rtp_video_stream_receiver_.SendDiffFeedback(diff_info);
++}
++
+ void VideoReceiveStream2::RequestKeyFrame(int64_t timestamp_ms) {
+   // Running on worker_sequence_checker_.
+   // Called from RtpVideoStreamReceiver (rtp_video_stream_receiver_ is
+@@ -640,6 +646,11 @@ void VideoReceiveStream2::OnCompleteFrame(std::unique_ptr<EncodedFrame> frame) {
+ 
+   // TODO(https://bugs.webrtc.org/9974): Consider removing this workaround.
+   int64_t time_now_ms = clock_->TimeInMilliseconds();
++  // 完整的帧已经到达了
++  // 判断是否发送dfb RTCP包
++  // 拿到timing_->diffinfo
++  // TO_DO:这里的diff info 可能还需要做检查
++  SendDiffFeedback(time_now_ms,timing_->diffinfo);
+   if (last_complete_frame_time_ms_ > 0 &&
+       time_now_ms - last_complete_frame_time_ms_ > kInactiveStreamThresholdMs) {
+     frame_buffer_->Clear();
+@@ -715,6 +726,7 @@ int64_t VideoReceiveStream2::GetMaxWaitMs() const {
+                             : max_wait_for_frame_ms_;
+ }
+ 
++// 解码部分
+ void VideoReceiveStream2::StartNextDecode() {
+   // Running on the decode thread.
+   TRACE_EVENT0("webrtc", "VideoReceiveStream2::StartNextDecode");
+@@ -726,6 +738,7 @@ void VideoReceiveStream2::StartNextDecode() {
+         if (decoder_stopped_)
+           return;
+         if (frame) {
++          // 有帧，进行解码
+           HandleEncodedFrame(std::move(frame));
+         } else {
+           int64_t now_ms = clock_->TimeInMilliseconds();
+diff --git a/video/video_receive_stream2.h b/video/video_receive_stream2.h
+index cf637f8c0e..4a74547893 100644
+--- a/video/video_receive_stream2.h
++++ b/video/video_receive_stream2.h
+@@ -195,6 +195,7 @@ class VideoReceiveStream2
+       RTC_EXCLUSIVE_LOCKS_REQUIRED(worker_sequence_checker_);
+   void RequestKeyFrame(int64_t timestamp_ms)
+       RTC_RUN_ON(packet_sequence_checker_);
++  void SendDiffFeedback(int64_t timestamp_ms,int32_t diff_info);
+   void HandleKeyFrameGeneration(bool received_frame_is_keyframe,
+                                 int64_t now_ms,
+                                 bool always_request_key_frame,
+diff --git a/video/video_send_stream_impl.cc b/video/video_send_stream_impl.cc
+index 862dfde14c..c31374bb89 100644
+--- a/video/video_send_stream_impl.cc
++++ b/video/video_send_stream_impl.cc
+@@ -539,6 +539,7 @@ void VideoSendStreamImpl::OnEncoderConfigurationChanged(
+ EncodedImageCallback::Result VideoSendStreamImpl::OnEncodedImage(
+     const EncodedImage& encoded_image,
+     const CodecSpecificInfo* codec_specific_info) {
++  RTC_LOG(LS_INFO) << "Encoder type: " << codec_specific_info->codecType;
+   // Encoded is called on whatever thread the real encoder implementation run
+   // on. In the case of hardware encoders, there might be several encoders
+   // running in parallel on different threads.
+@@ -610,6 +611,14 @@ uint32_t VideoSendStreamImpl::OnBitrateUpdated(BitrateAllocationUpdate update) {
+ 
+   rtp_video_sender_->OnBitrateUpdated(update, stats_proxy_->GetSendFrameRate());
+   encoder_target_rate_bps_ = rtp_video_sender_->GetPayloadBitrateBps();
++  // 打开文件
++  FILE *p=fopen("/home/yec/yec/data/encoder.txt","a+");
++  if (p == NULL){
++    printf("cannot open it!");
++  }
++  fprintf(p,"time:%ld ",clock_->TimeInMicroseconds());
++  fprintf(p,"%s%u\n","encoder datarate= ",encoder_target_rate_bps_);
++  fclose(p);
+   const uint32_t protection_bitrate_bps =
+       rtp_video_sender_->GetProtectionBitrateBps();
+   DataRate link_allocation = DataRate::Zero();
+diff --git a/video/video_source_sink_controller.cc b/video/video_source_sink_controller.cc
+index cf3b649f70..787912eb96 100644
+--- a/video/video_source_sink_controller.cc
++++ b/video/video_source_sink_controller.cc
+@@ -85,6 +85,7 @@ void VideoSourceSinkController::PushSourceSinkSettings() {
+   RTC_DCHECK_RUN_ON(&sequence_checker_);
+   if (!source_)
+     return;
++  // 更新期望的分辨率与帧率
+   rtc::VideoSinkWants wants = CurrentSettingsToSinkWants();
+   RTC_LOG(LS_INFO) << "Pushing SourceSink restrictions: "
+                    << WantsToString(wants);
+diff --git a/video/video_stream_encoder.cc b/video/video_stream_encoder.cc
+index 40c46ae118..8f92d38c7c 100644
+--- a/video/video_stream_encoder.cc
++++ b/video/video_stream_encoder.cc
+@@ -16,6 +16,8 @@
+ #include <memory>
+ #include <numeric>
+ #include <utility>
++#include <fstream>
++#include <iostream>
+ 
+ #include "absl/algorithm/container.h"
+ #include "absl/types/optional.h"
+@@ -52,6 +54,7 @@
+ #include "video/adaptation/video_stream_encoder_resource_manager.h"
+ #include "video/alignment_adjuster.h"
+ #include "video/frame_cadence_adapter.h"
++extern int shared_frame_index;
+ 
+ namespace webrtc {
+ 
+@@ -1950,6 +1953,28 @@ EncodedImageCallback::Result VideoStreamEncoder::OnEncodedImage(
+   EncodedImageCallback::Result result =
+       sink_->OnEncodedImage(image_copy, codec_specific_info);
+ 
++  // add it
++  std::ofstream outfile;
++  if (flag == 0) {
++    outfile.open("/home/yec/yec/data/sender_frame.txt", std::ios::trunc);
++    flag = 1;
++  }
++  else
++    outfile.open("/home/yec/yec/data/sender_frame.txt", std::ios::app);
++  // 设置输出流的本地化为UTF-8
++  if (outfile.is_open()) {
++    // 写入文件
++    outfile << u8"frame_index=" << shared_frame_index << std::endl;
++    outfile << u8"timestamp=" << image_copy.Timestamp() << std::endl;
++    outfile << u8"ntp_times=" << image_copy.ntp_time_ms_ << std::endl;
++    outfile << u8"encode_start=" << image_copy.timing_.encode_start_ms <<
++       u8" encode_finish=" << image_copy.timing_.encode_finish_ms << std::endl;
++    size_t size = image_copy.size();
++    outfile << u8"frame_size=" << size << std::endl;
++    outfile << std::endl;
++    outfile.close();
++  }
++  // end it
+   // We are only interested in propagating the meta-data about the image, not
+   // encoded data itself, to the post encode function. Since we cannot be sure
+   // the pointer will still be valid when run on the task queue, set it to null.
+@@ -2195,7 +2220,8 @@ void VideoStreamEncoder::RunPostEncode(const EncodedImage& encoded_image,
+   if (!frame_size.IsZero()) {
+     frame_dropper_.Fill(frame_size.bytes(), !keyframe);
+   }
+-
++  
++  // 一个帧编码完了，调用相应接口取计算qp
+   stream_resource_manager_.OnEncodeCompleted(encoded_image, time_sent_us,
+                                              encode_duration_us, frame_size);
+   if (bitrate_adjuster_) {
+-- 
+2.25.1
+

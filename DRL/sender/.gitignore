@@ -1,0 +1,10 @@
+.vscode/
+src/
+yec/Desktop/output.rgb
+__pycache__/
+yec/Desktop/RFABR/out_frame/
+yec/Desktop/RFABR/test
+yec/Desktop/RFABR/video_feature/video
+yec/Desktop/RFABR/video_feature/vmaf-2.3.1
+yec/yec/data/*.txt
+VideoRGB/

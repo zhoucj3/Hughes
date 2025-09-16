@@ -1,0 +1,94 @@
+From ee818b6f011f6b6ce7816e08a4aae7996ea9430b Mon Sep 17 00:00:00 2001
+From: Congjie Zhou <zcjie0802@qq.com>
+Date: Thu, 5 Jun 2025 18:29:06 +0800
+Subject: [PATCH 3/8] =?UTF-8?q?=E5=8F=91=E9=80=81=E7=AB=AF=E6=97=A5?=
+ =?UTF-8?q?=E5=BF=97=E8=AE=B0=E5=BD=95=E5=89=8D=E5=85=88=E6=B8=85=E7=A9=BA?=
+ =?UTF-8?q?=E7=8E=B0=E6=9C=89=E6=97=A5=E5=BF=97?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../goog_cc/goog_cc_network_control.cc                 |  2 +-
+ modules/remote_bitrate_estimator/aimd_rate_control.cc  | 10 +++++++++-
+ modules/video_coding/timing.cc                         |  9 ++++++++-
+ video/video_send_stream_impl.cc                        |  9 ++++++++-
+ 4 files changed, 26 insertions(+), 4 deletions(-)
+
+diff --git a/modules/congestion_controller/goog_cc/goog_cc_network_control.cc b/modules/congestion_controller/goog_cc/goog_cc_network_control.cc
+index 75c83b38a6..690112c300 100644
+--- a/modules/congestion_controller/goog_cc/goog_cc_network_control.cc
++++ b/modules/congestion_controller/goog_cc/goog_cc_network_control.cc
+@@ -770,7 +770,7 @@ void GoogCcNetworkController::MaybeTriggerOnNetworkChanged(
+   FILE *p;
+ 
+   // 第一次运行时清空文件，之后以追加方式打开
+-  const char* mode = packet_loss_cleared ? "a" : "w";
++  const char* mode = packet_loss_cleared ? "a+" : "w";
+   p = fopen("/home/zcj/package/WebRTC/yec/yec/data/packet loss.txt", mode);
+ 
+   if (p == NULL) {
+diff --git a/modules/remote_bitrate_estimator/aimd_rate_control.cc b/modules/remote_bitrate_estimator/aimd_rate_control.cc
+index 9e2f637847..8ef72f8c78 100644
+--- a/modules/remote_bitrate_estimator/aimd_rate_control.cc
++++ b/modules/remote_bitrate_estimator/aimd_rate_control.cc
+@@ -375,7 +375,15 @@ void AimdRateControl::ChangeBitrate(const RateControlInput& input,
+   int temp_vb = estimated_throughput.kbps();
+   smooth_vb = SharedList::smooth_deal(smooth_vb, temp_vb, 0.8);
+   // 打开文件
+-  FILE *p=fopen("/home/zcj/package/WebRTC/yec/yec/data/receive rate.txt","a+");
++  static bool first_open = true;
++  FILE *p = NULL;
++  if(first_open) {
++    first_open = false;
++    p=fopen("/home/zcj/package/WebRTC/yec/yec/data/receive rate.txt","w");
++  } else {
++    p=fopen("/home/zcj/package/WebRTC/yec/yec/data/receive rate.txt","a+");
++  }
++  
+   if (p == NULL) {
+     printf("cannot open it!");
+   }
+diff --git a/modules/video_coding/timing.cc b/modules/video_coding/timing.cc
+index 96bbc2c7d1..1899904898 100644
+--- a/modules/video_coding/timing.cc
++++ b/modules/video_coding/timing.cc
+@@ -232,7 +232,14 @@ int64_t VCMTiming::RenderTimeMsInternal(uint32_t frame_timestamp,
+     diff_recorder.push_back(diffinfo);
+   }
+   // 处理 diff 逻辑结束
+-  FILE *p=fopen("/home/zcj/package/WebRTC/yec/yec/data/render_time.txt","a+");
++  static bool first_open = true;
++  FILE *p=NULL;
++  if(first_open) {
++    first_open = false;
++    p=fopen("/home/zcj/package/WebRTC/yec/yec/data/render_time.txt","w");
++  }else {
++    p=fopen("/home/zcj/package/WebRTC/yec/yec/data/render_time.txt","a+");
++  }
+   if (p==NULL){
+     printf("cannot open it!");
+   }
+diff --git a/video/video_send_stream_impl.cc b/video/video_send_stream_impl.cc
+index 7ff8bc641c..74bd5924ee 100644
+--- a/video/video_send_stream_impl.cc
++++ b/video/video_send_stream_impl.cc
+@@ -613,7 +613,14 @@ uint32_t VideoSendStreamImpl::OnBitrateUpdated(BitrateAllocationUpdate update) {
+   rtp_video_sender_->OnBitrateUpdated(update, stats_proxy_->GetSendFrameRate());
+   encoder_target_rate_bps_ = rtp_video_sender_->GetPayloadBitrateBps();
+   // 打开文件
+-  FILE *p=fopen("/home/zcj/package/WebRTC/yec/yec/data/encoder.txt","a+");
++  static bool first_open = true;
++  FILE *p = NULL;
++  if (first_open) {
++    first_open = false;
++    p=fopen("/home/zcj/package/WebRTC/yec/yec/data/encoder.txt","w");
++  }else {
++    p=fopen("/home/zcj/package/WebRTC/yec/yec/data/encoder.txt","a+");
++  }
+   if (p == NULL){
+     printf("cannot open it!");
+   }
+-- 
+2.43.0
+
